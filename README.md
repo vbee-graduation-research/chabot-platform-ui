@@ -46,6 +46,15 @@ git commit -m "fix(chat): handle empty messages"
 Các type phổ biến: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`,
 `test`, `build`, `ci`, `chore`, `revert`.
 
+## Commitlint trên GitHub Actions
+
+Workflow `.github/workflows/commitlint.yml` kiểm tra toàn bộ commit trong pull request
+khi mở PR, cập nhật commit, mở lại hoặc chỉnh sửa PR. Kết quả nằm trong tab **Checks**.
+Commit không đúng Conventional Commits sẽ khiến job `commitlint` thất bại.
+
+Để bắt buộc check trước khi merge, thêm `commitlint` vào danh sách required status
+checks trong branch protection hoặc ruleset của nhánh đích, sau lần chạy đầu tiên.
+
 Tài liệu: [Next.js](https://nextjs.org/docs/app/getting-started/installation),
 [Husky](https://typicode.github.io/husky/get-started.html),
 [Commitlint](https://commitlint.js.org/guides/local-setup.html),
