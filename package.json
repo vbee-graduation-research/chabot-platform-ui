@@ -26,6 +26,7 @@
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.20.7",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -34,7 +35,9 @@
     "eslint-config-prettier": "10.1.9",
     "husky": "9.1.7",
     "lint-staged": "17.6.3",
+    "postcss": "^8.5.35",
     "prettier": "3.10.1",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5"
   }
 }
