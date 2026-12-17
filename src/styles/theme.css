@@ -1,0 +1,92 @@
+/* Tailwind v4 aliases resolve at the element using the utility. */
+@theme inline {
+  --font-sans: var(--cp-font-sans);
+  --font-mono: var(--cp-font-mono);
+
+  --color-cp-bg: var(--cp-bg);
+  --color-cp-surface: var(--cp-surface);
+  --color-cp-surface-alt: var(--cp-surface-alt);
+  --color-cp-surface-raised: var(--cp-surface-raised);
+  --color-cp-text: var(--cp-text);
+  --color-cp-muted: var(--cp-muted);
+  --color-cp-subtle: var(--cp-subtle);
+  --color-cp-border: var(--cp-border);
+  --color-cp-border-strong: var(--cp-border-strong);
+  --color-cp-brand: var(--cp-brand);
+  --color-cp-brand-hover: var(--cp-brand-hover);
+  --color-cp-brand-soft: var(--cp-brand-soft);
+  --color-cp-on-brand: var(--cp-on-brand);
+  --color-cp-brand-border: var(--cp-brand-border);
+  --color-cp-accent: var(--cp-accent);
+  --color-cp-accent-hover: var(--cp-accent-hover);
+  --color-cp-accent-soft: var(--cp-accent-soft);
+  --color-cp-on-accent: var(--cp-on-accent);
+  --color-cp-link: var(--cp-link);
+  --color-cp-selection: var(--cp-selection);
+  --color-cp-on-selection: var(--cp-on-selection);
+  --color-cp-secondary: var(--cp-secondary);
+  --color-cp-on-secondary: var(--cp-on-secondary);
+  --color-cp-critical: var(--cp-critical);
+  --color-cp-critical-soft: var(--cp-critical-soft);
+  --color-cp-warning: var(--cp-warning);
+  --color-cp-warning-soft: var(--cp-warning-soft);
+  --color-cp-info: var(--cp-info);
+  --color-cp-info-soft: var(--cp-info-soft);
+  --color-cp-success: var(--cp-success);
+  --color-cp-success-soft: var(--cp-success-soft);
+  --color-cp-focus: var(--cp-focus);
+  --color-cp-danger-action: var(--cp-danger-action);
+  --color-cp-on-danger: var(--cp-on-danger);
+
+  --spacing-cp-1: var(--cp-space-1);
+  --spacing-cp-2: var(--cp-space-2);
+  --spacing-cp-3: var(--cp-space-3);
+  --spacing-cp-4: var(--cp-space-4);
+  --spacing-cp-5: var(--cp-space-5);
+  --spacing-cp-6: var(--cp-space-6);
+  --spacing-cp-8: var(--cp-space-8);
+  --spacing-cp-10: var(--cp-space-10);
+  --spacing-cp-12: var(--cp-space-12);
+  --spacing-cp-16: var(--cp-space-16);
+
+  --radius-cp-sm: var(--cp-radius-sm);
+  --radius-cp-md: var(--cp-radius-md);
+  --radius-cp-lg: var(--cp-radius-lg);
+  --radius-cp-pill: var(--cp-radius-pill);
+
+  --text-display-l: var(--cp-text-3xl);
+  --text-display-l--line-height: var(--cp-line-heading);
+  --text-display-l--font-weight: var(--cp-weight-semibold);
+
+  --text-heading-h1: var(--cp-text-2xl);
+  --text-heading-h1--line-height: var(--cp-line-heading);
+  --text-heading-h1--font-weight: var(--cp-weight-semibold);
+
+  --text-heading-h2: var(--cp-text-xl);
+  --text-heading-h2--line-height: var(--cp-line-heading);
+  --text-heading-h2--font-weight: var(--cp-weight-semibold);
+
+  --text-body-l: var(--cp-text-lg);
+  --text-body-l--line-height: var(--cp-line-body);
+  --text-body-l--font-weight: var(--cp-weight-regular);
+
+  --text-body-m: var(--cp-text-base);
+  --text-body-m--line-height: var(--cp-line-body);
+  --text-body-m--font-weight: var(--cp-weight-regular);
+
+  --text-body-s: var(--cp-text-sm);
+  --text-body-s--line-height: var(--cp-line-label);
+  --text-body-s--font-weight: var(--cp-weight-regular);
+
+  --text-label-l: var(--cp-text-base);
+  --text-label-l--line-height: var(--cp-line-label);
+  --text-label-l--font-weight: var(--cp-weight-semibold);
+
+  --text-label-m: var(--cp-text-sm);
+  --text-label-m--line-height: var(--cp-line-label);
+  --text-label-m--font-weight: var(--cp-weight-semibold);
+
+  --text-meta-s: var(--cp-text-xs);
+  --text-meta-s--line-height: var(--cp-line-label);
+  --text-meta-s--font-weight: var(--cp-weight-regular);
+}

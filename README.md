@@ -14,6 +14,11 @@ npm run dev
 Mở <http://localhost:3000>. Trang chính ở `src/app/page.tsx`.
 Alias `@/*` trỏ đến `src/*`. TypeScript bật chế độ `strict`.
 
+## Design system
+
+Nền tảng Figma gồm 144 token Light/Dark, 9 text styles và Inter local.
+Xem [hướng dẫn sử dụng và kiểm thử](docs/design-system.md).
+
 ## Các lệnh
 
 | Lệnh                   | Chức năng                               |
