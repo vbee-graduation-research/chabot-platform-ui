@@ -19,6 +19,14 @@ Alias `@/*` trỏ đến `src/*`. TypeScript bật chế độ `strict`.
 Nền tảng Figma gồm 144 token Light/Dark, 9 text styles và Inter local.
 Xem [hướng dẫn sử dụng và kiểm thử](docs/design-system.md).
 
+## Bot Builder
+
+Mở <http://localhost:3000/bot-builder> để xem khung trang xây dựng bot:
+thanh công cụ, thư viện node và canvas trống theo bố cục Figma.
+Trên màn hình nhỏ, thư viện nằm phía trên canvas và cuộn riêng.
+Đây là layout tĩnh; tìm kiếm, kéo thả, zoom, chạy thử và lưu chưa được triển khai.
+Các nút tương ứng đang disabled. Chưa có dữ liệu bot hoặc kết nối backend.
+
 ## Các lệnh
 
 | Lệnh                   | Chức năng                               |
