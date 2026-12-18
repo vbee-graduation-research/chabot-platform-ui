@@ -24,8 +24,8 @@ export default function LlmNodeConfig({
         onChange={(systemPrompt) => onChange({ systemPrompt })}
       />
       <LlmInputTemplateField
-        value={config.inputField}
-        onChange={(inputField) => onChange({ inputField })}
+        value={config.inputTemplate}
+        onChange={(inputTemplate) => onChange({ inputTemplate })}
       />
       <LlmAdvancedConfig config={config} onChange={onChange} />
     </>

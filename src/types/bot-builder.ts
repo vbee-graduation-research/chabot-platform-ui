@@ -9,7 +9,7 @@ export type FlowNode<TConfig> = {
 export type LlmConfig = {
   systemPrompt: string;
   modelId: string;
-  inputField: string;
+  inputTemplate: string;
   temperature: number | null;
   topP: number | null;
   maxTokens: number | null;

@@ -59,7 +59,8 @@ bấm node khác để chuyển cấu hình. Kéo node không mở panel.
 `ConfigTextarea` dùng chung nhãn, mô tả và ô nhập nhiều dòng.
 Prompt hệ thống cập nhật ngay trong bộ nhớ, giữ nguyên khi đóng/mở panel, đổi node hoặc kéo node.
 Model có thể tìm kiếm và chọn riêng cho từng node; đổi model không làm mất prompt.
-Template đầu vào là tên trường JSON, mặc định `userprompt`, có thể sửa riêng cho từng node.
+Prompt (User Message) là ô biểu thức có tiền tố `fx`, mặc định `{{ $json.userprompt }}`,
+có thể sửa riêng cho từng node. Biểu thức hiện chỉ được lưu trong cấu hình, chưa thực thi.
 Tên bước được sửa trong panel chung, cập nhật ngay trên canvas và giữ riêng cho từng node.
 `LlmModelField` được ghép vào panel LLM, còn `ModelSelect` nhận danh sách qua props để dùng lại.
 Danh sách trong `llm-models.ts` là dữ liệu mẫu theo Figma, chưa phản ánh quyền truy cập thật.

@@ -71,7 +71,7 @@ export default function FlowCanvas() {
       config: {
         systemPrompt: '',
         modelId: '',
-        inputField: 'userprompt',
+        inputTemplate: '{{ $json.userprompt }}',
         temperature: 0.3,
         topP: 1,
         maxTokens: 1024,
