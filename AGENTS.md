@@ -15,3 +15,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Project conventions
+
+- Keep `src/app/` focused on routing, metadata and Next.js special files.
+- Keep UI in `src/components/`, React hooks in `src/hooks/` and pure helpers in `src/utils/`.
+- Group related UI under a component subfolder such as `src/components/bot-builder/`.
+- Use the App Router; do not add duplicate `pages/`, `routes/`, `App.tsx` or `main.tsx` entry points.
+- Create optional folders such as `services/`, `context/` and `types/` only when used.
+- Style components with Tailwind utilities and the existing design tokens; do not add CSS Modules.
+- Keep global base styles and token/theme definitions in the existing foundation CSS files.
+- Use inline styles only for runtime values such as canvas transforms and grid offsets.

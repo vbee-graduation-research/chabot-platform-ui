@@ -14,6 +14,24 @@ npm run dev
 Mở <http://localhost:3000>. Trang chính ở `src/app/page.tsx`.
 Alias `@/*` trỏ đến `src/*`. TypeScript bật chế độ `strict`.
 
+## Tổ chức mã nguồn
+
+- `src/app/`: routing, metadata, page/layout và các file đặc biệt của Next.js.
+- `src/components/`: giao diện, nhóm theo màn hình như `bot-builder/`, style bằng Tailwind.
+- `src/hooks/`: các React hook, ví dụ `use-canvas-viewport.ts`.
+- `src/utils/`: hàm xử lý thuần, ví dụ `canvas-viewport.ts`.
+- `src/styles/`: tokens và theme dùng chung.
+- `tests/`: kiểm thử tự động.
+
+Next.js App Router dùng `app/page.tsx` và `app/layout.tsx`, không cần thêm
+`pages/`, `routes/`, `App.tsx` hay `main.tsx` như ứng dụng React SPA.
+Chỉ tạo `services/`, `context/`, `types/` khi có mã thực tế sử dụng.
+Khi cần API phía server, dùng `src/app/api/<endpoint>/route.ts`.
+
+Ưu tiên utility class Tailwind kết hợp design tokens, không tạo CSS Module cho component.
+CSS nền tảng nằm trong `globals.css`, `tokens.css` và `theme.css`;
+inline style chỉ dùng cho giá trị thay đổi lúc chạy như vị trí và mức zoom canvas.
+
 ## Design system
 
 Nền tảng Figma gồm 144 token Light/Dark, 9 text styles và Inter local.
@@ -24,8 +42,14 @@ Xem [hướng dẫn sử dụng và kiểm thử](docs/design-system.md).
 Mở <http://localhost:3000/bot-builder> để xem khung trang xây dựng bot:
 thanh công cụ, thư viện node và canvas trống theo bố cục Figma.
 Trên màn hình nhỏ, thư viện nằm phía trên canvas và cuộn riêng.
-Đây là layout tĩnh; tìm kiếm, kéo thả, zoom, chạy thử và lưu chưa được triển khai.
-Các nút tương ứng đang disabled. Chưa có dữ liệu bot hoặc kết nối backend.
+
+Canvas hỗ trợ kéo nền bằng chuột/một ngón tay và cuộn để di chuyển.
+Giữ Ctrl/⌘ khi cuộn để zoom tại con trỏ; nút +/− zoom tại tâm canvas (25–200%).
+Nút **Đặt lại** trả về vị trí ban đầu và mức zoom 100%.
+Tab vào canvas để dùng phím mũi tên (giữ Shift để đi nhanh), +/− để zoom, 0 để đặt lại.
+Thư viện node vẫn là layout tĩnh; thêm/kéo thả node, tìm kiếm, chạy thử và lưu
+chưa được triển khai. Chưa có dữ liệu bot hoặc kết nối backend.
+Chạy `npm run test:viewport` để kiểm tra phép đổi tọa độ và giới hạn zoom.
 
 ## Các lệnh
 

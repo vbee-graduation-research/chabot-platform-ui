@@ -15,6 +15,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:design-system": "node --test tests/design-system.test.mjs",
+    "test:viewport": "node --experimental-strip-types --test tests/viewport.test.mjs",
     "lint-staged": "lint-staged",
     "commitlint": "commitlint",
     "prepare": "husky"
