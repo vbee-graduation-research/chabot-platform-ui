@@ -1,21 +1,20 @@
 'use client';
 
 import { useRef, useState, type DragEvent } from 'react';
-import type { FlowNode, LlmConfig } from '@/types/bot-builder';
+import type { FlowNode, NodeConfigMap, NodeKind } from '@/types/bot-builder';
 import { MAX_ZOOM, MIN_ZOOM, screenToCanvas } from '@/utils/canvas-viewport';
 import { NODE_DRAG_TYPE } from '@/utils/node-drag';
 import { useCanvasViewport } from '@/hooks/use-canvas-viewport';
 import { useNodeMovement } from '@/hooks/use-node-movement';
-import LlmNode from './llm/llm-node';
 import CanvasNode from './canvas-node';
 import NodeConfigPanel from './node-config-panel';
-import LlmNodeConfig from './llm/llm-node-config';
+import { NODE_REGISTRY, isNodeKind, renderNodeConfig } from './node-registry';
 
 const zoomControlClassName =
   'size-[var(--cp-control-height)] cursor-pointer rounded-cp-sm enabled:hover:bg-cp-surface-alt disabled:cursor-not-allowed disabled:text-cp-subtle disabled:opacity-50';
 
 export default function FlowCanvas() {
-  const [nodes, setNodes] = useState<FlowNode<LlmConfig>[]>([]);
+  const [nodes, setNodes] = useState<FlowNode[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectedNode = nodes.find((node) => node.id === selectedId);
   const selectedTrigger = useRef<HTMLDivElement | null>(null);
@@ -46,7 +45,10 @@ export default function FlowCanvas() {
     if (restoreFocus) selectedTrigger.current?.focus({ preventScroll: true });
   }
 
-  function updateNodeConfig(id: string, patch: Partial<LlmConfig>) {
+  function updateNodeConfig(
+    id: string,
+    patch: Partial<NodeConfigMap[NodeKind]>,
+  ) {
     setNodes((current) =>
       current.map((node) =>
         node.id === id
@@ -57,26 +59,21 @@ export default function FlowCanvas() {
   }
 
   function handleDrop(event: DragEvent<HTMLDivElement>) {
-    if (event.dataTransfer.getData(NODE_DRAG_TYPE) !== 'llm') return;
+    const kind = event.dataTransfer.getData(NODE_DRAG_TYPE);
+    if (!isNodeKind(kind)) return;
     event.preventDefault();
     const rect = event.currentTarget.getBoundingClientRect();
     const position = screenToCanvas(
       { x: event.clientX - rect.left, y: event.clientY - rect.top },
       viewport,
     );
-    const node: FlowNode<LlmConfig> = {
+    const { defaultName, defaultConfig } = NODE_REGISTRY[kind];
+    const node: FlowNode = {
       id: crypto.randomUUID(),
-      name: 'Soạn câu trả lời',
+      kind,
+      name: defaultName,
       ...position,
-      config: {
-        systemPrompt: '',
-        modelId: '',
-        inputTemplate: '{{ $json.userprompt }}',
-        temperature: 0.3,
-        topP: 1,
-        maxTokens: 1024,
-        outputFormat: 'text',
-      },
+      config: defaultConfig,
     };
     setNodes((current) => [...current, node]);
   }
@@ -129,7 +126,7 @@ export default function FlowCanvas() {
             <CanvasNode
               key={node.id}
               {...node}
-              label={`Mở cấu hình LLM: ${node.name.trim() || 'Chưa đặt tên'}`}
+              label={`Mở cấu hình ${NODE_REGISTRY[node.kind].label}: ${node.name.trim() || 'Chưa đặt tên'}`}
               selected={selectedId === node.id}
               movement={movement}
               onSelect={(id, trigger) => {
@@ -137,7 +134,9 @@ export default function FlowCanvas() {
                 setSelectedId(id);
               }}
             >
-              <LlmNode title={node.name.trim() || 'Chưa đặt tên'} />
+              {NODE_REGISTRY[node.kind].renderNode(
+                node.name.trim() || 'Chưa đặt tên',
+              )}
             </CanvasNode>
           ))}
         </div>
@@ -199,8 +198,8 @@ export default function FlowCanvas() {
         <NodeConfigPanel
           key={selectedNode.id}
           name={selectedNode.name}
-          typeLabel="LLM"
-          typeIcon="/icons/bot-builder/llm-badge.svg"
+          typeLabel={NODE_REGISTRY[selectedNode.kind].typeLabel}
+          typeIcon={NODE_REGISTRY[selectedNode.kind].typeIcon}
           onNameChange={(name) =>
             setNodes((current) =>
               current.map((node) =>
@@ -210,10 +209,9 @@ export default function FlowCanvas() {
           }
           onClose={closePanel}
         >
-          <LlmNodeConfig
-            config={selectedNode.config}
-            onChange={(patch) => updateNodeConfig(selectedNode.id, patch)}
-          />
+          {renderNodeConfig(selectedNode, (patch) =>
+            updateNodeConfig(selectedNode.id, patch),
+          )}
         </NodeConfigPanel>
       )}
     </section>

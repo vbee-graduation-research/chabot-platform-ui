@@ -1,7 +1,7 @@
 import FlowCanvas from './flow-canvas';
-import LlmLibraryItem from './llm/llm-library-item';
+import NodeLibraryItem from './node-library-item';
 
-// Only LLM supports drop-to-create; the remaining library entries are placeholders.
+// Only kinds in NODE_REGISTRY support drop-to-create; the rest are placeholders.
 const nodeGroups = [
   { name: 'Hội thoại', nodes: ['Bắt đầu', 'Gửi tin nhắn', 'Kết thúc'] },
   {
@@ -11,6 +11,7 @@ const nodeGroups = [
   {
     name: 'Xử lý & Kiểm duyệt',
     nodes: [
+      'Input Guardrail',
       'Data Transform',
       'Human Approval',
       'UX Review',
@@ -73,17 +74,7 @@ export default function BotBuilderScreen() {
                 <ul className="space-y-cp-1">
                   {group.nodes.map((name) => (
                     <li key={name}>
-                      {name === 'LLM' ? (
-                        <LlmLibraryItem />
-                      ) : (
-                        <button
-                          type="button"
-                          disabled
-                          className="min-h-10 w-full cursor-not-allowed rounded-cp-sm px-cp-3 text-left text-body-s text-cp-muted"
-                        >
-                          {name}
-                        </button>
-                      )}
+                      <NodeLibraryItem name={name} />
                     </li>
                   ))}
                 </ul>

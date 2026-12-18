@@ -1,9 +1,10 @@
-export type FlowNode<TConfig> = {
+export type FlowNode<K extends NodeKind = NodeKind> = {
   id: string;
+  kind: K;
   name: string;
   x: number;
   y: number;
-  config: TConfig;
+  config: NodeConfigMap[K];
 };
 
 export type LlmConfig = {
@@ -15,3 +16,9 @@ export type LlmConfig = {
   maxTokens: number | null;
   outputFormat: 'text' | 'json';
 };
+
+export type NodeConfigMap = {
+  llm: LlmConfig;
+};
+
+export type NodeKind = keyof NodeConfigMap;
