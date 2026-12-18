@@ -48,15 +48,16 @@ Canvas hỗ trợ kéo nền bằng chuột/một ngón tay và cuộn để di 
 Giữ Ctrl/⌘ khi cuộn để zoom tại con trỏ; nút +/− zoom tại tâm canvas (25–200%).
 Nút **Đặt lại** trả về vị trí ban đầu và mức zoom 100%.
 Tab vào canvas để dùng phím mũi tên (giữ Shift để đi nhanh), +/− để zoom, 0 để đặt lại.
-Kéo mục **LLM** từ thư viện bằng chuột, thả vào canvas để tạo node tại vị trí thả.
+Kéo mục **LLM** hoặc **AI Agent** từ thư viện bằng chuột, thả vào canvas để tạo node tại vị trí thả.
 Có thể thả nhiều lần; số bước tăng theo số node. Tọa độ thả tính theo pan/zoom hiện tại.
-Node mới hiển thị **Chưa cấu hình**. Node chỉ nằm trong bộ nhớ, tải lại trang sẽ xóa.
-Kéo thẻ LLM đã tạo để di chuyển riêng node; tọa độ di chuyển tính theo mức zoom.
-Bấm node (hoặc Tab đến node rồi Enter/Space) để mở khung cấu hình bên phải.
+LLM mới hiển thị **Chưa cấu hình**. Node chỉ nằm trong bộ nhớ, tải lại trang sẽ xóa.
+Kéo thẻ đã tạo để di chuyển riêng node; tọa độ di chuyển tính theo mức zoom.
+Agent dùng chung cơ chế kéo và di chuyển với LLM; hình kéo là chính thẻ Agent. Panel Agent sẽ được bổ sung ở commit sau.
+Bấm node LLM (hoặc Tab đến node rồi Enter/Space) để mở khung cấu hình bên phải.
 Đóng bằng nút × hoặc Escape sẽ trả focus về node. Bấm ngoài panel để đóng;
 bấm node khác để chuyển cấu hình. Kéo node không mở panel.
 `CanvasNode` dùng chung tương tác chọn/kéo; `NodeConfigPanel` nhận nội dung qua `children`
-để các loại node khác có thể dùng lại. `FlowNode<TConfig>` chứa cấu hình riêng cho từng node;
+để các loại node khác có thể dùng lại. `FlowNode` dùng `kind` và `NodeConfigMap` để xác định cấu hình;
 `ConfigTextarea` dùng chung nhãn, mô tả và ô nhập nhiều dòng.
 Prompt hệ thống cập nhật ngay trong bộ nhớ, giữ nguyên khi đóng/mở panel, đổi node hoặc kéo node.
 Model có thể tìm kiếm và chọn riêng cho từng node; đổi model không làm mất prompt.

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { FlowNode, NodeConfigMap, NodeKind } from '@/types/bot-builder';
 import LlmNode from './llm/llm-node';
 import LlmNodeConfig from './llm/llm-node-config';
+import AgentNode from './agent/agent-node';
 
 type NodeDefinition<K extends NodeKind> = {
   label: string;
@@ -10,7 +11,7 @@ type NodeDefinition<K extends NodeKind> = {
   defaultName: string;
   defaultConfig: NodeConfigMap[K];
   renderNode: (title: string) => ReactNode;
-  renderConfig: (
+  renderConfig?: (
     config: NodeConfigMap[K],
     onChange: (patch: Partial<NodeConfigMap[K]>) => void,
   ) => ReactNode;
@@ -37,6 +38,14 @@ export const NODE_REGISTRY: { [K in NodeKind]: NodeDefinition<K> } = {
       <LlmNodeConfig config={config} onChange={onChange} />
     ),
   },
+  agent: {
+    label: 'AI Agent',
+    typeLabel: 'Agent',
+    typeIcon: '/icons/bot-builder/agent-users.svg',
+    defaultName: 'Hỗ trợ khách hàng',
+    defaultConfig: null,
+    renderNode: (title) => <AgentNode title={title} />,
+  },
 };
 
 export function isNodeKind(value: string): value is NodeKind {
@@ -54,5 +63,5 @@ export function renderNodeConfig<K extends NodeKind>(
   onChange: (patch: Partial<NodeConfigMap[K]>) => void,
 ): ReactNode {
   const definition: NodeDefinition<K> = NODE_REGISTRY[node.kind];
-  return definition.renderConfig(node.config, onChange);
+  return definition.renderConfig?.(node.config, onChange) ?? null;
 }

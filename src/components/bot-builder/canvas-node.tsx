@@ -8,7 +8,7 @@ type CanvasNodeProps = {
   label: string;
   selected: boolean;
   movement: ReturnType<typeof useNodeMovement>;
-  onSelect: (id: string, trigger: HTMLDivElement) => void;
+  onSelect?: (id: string, trigger: HTMLDivElement) => void;
   children: ReactNode;
 };
 
@@ -26,11 +26,11 @@ export default function CanvasNode({
 
   return (
     <div
-      role="button"
-      tabIndex={0}
+      role={onSelect ? 'button' : 'group'}
+      tabIndex={onSelect ? 0 : undefined}
       aria-label={label}
-      aria-expanded={selected}
-      aria-controls={selected ? 'node-config-panel' : undefined}
+      aria-expanded={onSelect ? selected : undefined}
+      aria-controls={onSelect && selected ? 'node-config-panel' : undefined}
       className="pointer-events-auto absolute cursor-grab touch-none rounded-cp-md select-none active:cursor-grabbing data-[selected=true]:ring-2 data-[selected=true]:ring-cp-focus"
       data-selected={selected}
       data-canvas-node
@@ -65,7 +65,7 @@ export default function CanvasNode({
           event.button === 0 &&
           !gesture.current.moved;
         movement.stopMove(event);
-        if (activate) onSelect(id, event.currentTarget);
+        if (activate) onSelect?.(id, event.currentTarget);
       }}
       onPointerCancel={(event) => {
         gesture.current.moved = true;
@@ -74,10 +74,10 @@ export default function CanvasNode({
       onLostPointerCapture={movement.stopMove}
       onDragStart={(event) => event.preventDefault()}
       onClick={(event) => {
-        if (event.detail === 0) onSelect(id, event.currentTarget);
+        if (event.detail === 0) onSelect?.(id, event.currentTarget);
       }}
       onKeyDown={(event) => {
-        if (event.key !== 'Enter' && event.key !== ' ') return;
+        if (!onSelect || (event.key !== 'Enter' && event.key !== ' ')) return;
         event.preventDefault();
         event.stopPropagation();
         onSelect(id, event.currentTarget);

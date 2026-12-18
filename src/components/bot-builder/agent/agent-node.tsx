@@ -21,6 +21,7 @@ export default function AgentNode({
             width={20}
             height={20}
             alt=""
+            loading="eager"
           />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-cp-1">
@@ -34,6 +35,7 @@ export default function AgentNode({
           width={18}
           height={18}
           alt=""
+          loading="eager"
           className="shrink-0"
         />
       </div>
