@@ -1,6 +1,7 @@
 import FlowCanvas from './flow-canvas';
+import LlmLibraryItem from './llm-library-item';
 
-// Static library labels; node creation and configuration belong to the next increment.
+// Only LLM supports drop-to-create; the remaining library entries are placeholders.
 const nodeGroups = [
   { name: 'Hội thoại', nodes: ['Bắt đầu', 'Gửi tin nhắn', 'Kết thúc'] },
   {
@@ -72,13 +73,17 @@ export default function BotBuilderScreen() {
                 <ul className="space-y-cp-1">
                   {group.nodes.map((name) => (
                     <li key={name}>
-                      <button
-                        type="button"
-                        disabled
-                        className="min-h-10 w-full cursor-not-allowed rounded-cp-sm px-cp-3 text-left text-body-s text-cp-muted"
-                      >
-                        {name}
-                      </button>
+                      {name === 'LLM' ? (
+                        <LlmLibraryItem />
+                      ) : (
+                        <button
+                          type="button"
+                          disabled
+                          className="min-h-10 w-full cursor-not-allowed rounded-cp-sm px-cp-3 text-left text-body-s text-cp-muted"
+                        >
+                          {name}
+                        </button>
+                      )}
                     </li>
                   ))}
                 </ul>
