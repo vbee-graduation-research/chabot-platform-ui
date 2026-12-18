@@ -66,8 +66,9 @@ export default function FlowCanvas() {
     );
     const node: FlowNode<LlmConfig> = {
       id: crypto.randomUUID(),
+      name: 'Soạn câu trả lời',
       ...position,
-      config: { systemPrompt: '', modelId: '' },
+      config: { systemPrompt: '', modelId: '', inputField: 'userprompt' },
     };
     setNodes((current) => [...current, node]);
   }
@@ -120,7 +121,7 @@ export default function FlowCanvas() {
             <CanvasNode
               key={node.id}
               {...node}
-              label="Mở cấu hình LLM: Soạn câu trả lời"
+              label={`Mở cấu hình LLM: ${node.name.trim() || 'Chưa đặt tên'}`}
               selected={selectedId === node.id}
               movement={movement}
               onSelect={(id, trigger) => {
@@ -128,7 +129,7 @@ export default function FlowCanvas() {
                 setSelectedId(id);
               }}
             >
-              <LlmNode />
+              <LlmNode title={node.name.trim() || 'Chưa đặt tên'} />
             </CanvasNode>
           ))}
         </div>
@@ -187,7 +188,20 @@ export default function FlowCanvas() {
         </p>
       </div>
       {selectedNode && (
-        <NodeConfigPanel key={selectedNode.id} onClose={closePanel}>
+        <NodeConfigPanel
+          key={selectedNode.id}
+          name={selectedNode.name}
+          typeLabel="LLM"
+          typeIcon="/icons/bot-builder/llm-badge.svg"
+          onNameChange={(name) =>
+            setNodes((current) =>
+              current.map((node) =>
+                node.id === selectedNode.id ? { ...node, name } : node,
+              ),
+            )
+          }
+          onClose={closePanel}
+        >
           <LlmNodeConfig
             config={selectedNode.config}
             onChange={(patch) => updateNodeConfig(selectedNode.id, patch)}

@@ -1,5 +1,6 @@
 export type FlowNode<TConfig> = {
   id: string;
+  name: string;
   x: number;
   y: number;
   config: TConfig;
@@ -8,4 +9,5 @@ export type FlowNode<TConfig> = {
 export type LlmConfig = {
   systemPrompt: string;
   modelId: string;
+  inputField: string;
 };
