@@ -2,19 +2,36 @@
 
 import { useRef } from 'react';
 import { NODE_DRAG_TYPE } from '@/utils/node-drag';
-import LlmNode from './llm-node';
+import { NODE_REGISTRY, nodeKindByLabel } from './node-registry';
 
-export default function LlmLibraryItem() {
+type NodeLibraryItemProps = {
+  name: string;
+};
+
+export default function NodeLibraryItem({ name }: NodeLibraryItemProps) {
   const dragImageRef = useRef<HTMLDivElement>(null);
+  const kind = nodeKindByLabel(name);
+  if (!kind) {
+    return (
+      <button
+        type="button"
+        disabled
+        className="min-h-10 w-full cursor-not-allowed rounded-cp-sm px-cp-3 text-left text-body-s text-cp-muted"
+      >
+        {name}
+      </button>
+    );
+  }
+  const definition = NODE_REGISTRY[kind];
 
   return (
     <>
       <button
         type="button"
         draggable
-        title="Kéo vào canvas để thêm node LLM"
+        title={`Kéo vào canvas để thêm node ${definition.label}`}
         onDragStart={(event) => {
-          event.dataTransfer.setData(NODE_DRAG_TYPE, 'llm');
+          event.dataTransfer.setData(NODE_DRAG_TYPE, kind);
           event.dataTransfer.effectAllowed = 'copy';
           const image = dragImageRef.current;
           if (image) {
@@ -28,7 +45,7 @@ export default function LlmLibraryItem() {
         }}
         className="min-h-10 w-full cursor-grab rounded-cp-sm px-cp-3 text-left text-body-s text-cp-text hover:bg-cp-surface-alt active:cursor-grabbing"
       >
-        LLM
+        {definition.label}
       </button>
       <div
         ref={dragImageRef}
@@ -36,7 +53,7 @@ export default function LlmLibraryItem() {
         inert
         className="pointer-events-none fixed top-0 -left-[10000px] p-cp-2"
       >
-        <LlmNode />
+        {definition.renderNode(definition.defaultName)}
       </div>
     </>
   );

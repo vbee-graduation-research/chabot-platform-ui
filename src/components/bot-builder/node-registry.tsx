@@ -1,0 +1,58 @@
+import type { ReactNode } from 'react';
+import type { FlowNode, NodeConfigMap, NodeKind } from '@/types/bot-builder';
+import LlmNode from './llm/llm-node';
+import LlmNodeConfig from './llm/llm-node-config';
+
+type NodeDefinition<K extends NodeKind> = {
+  label: string;
+  typeLabel: string;
+  typeIcon: string;
+  defaultName: string;
+  defaultConfig: NodeConfigMap[K];
+  renderNode: (title: string) => ReactNode;
+  renderConfig: (
+    config: NodeConfigMap[K],
+    onChange: (patch: Partial<NodeConfigMap[K]>) => void,
+  ) => ReactNode;
+};
+
+// Single place to register a node kind: add its config type, then an entry here.
+export const NODE_REGISTRY: { [K in NodeKind]: NodeDefinition<K> } = {
+  llm: {
+    label: 'LLM',
+    typeLabel: 'LLM',
+    typeIcon: '/icons/bot-builder/llm-badge.svg',
+    defaultName: 'Soạn câu trả lời',
+    defaultConfig: {
+      systemPrompt: '',
+      modelId: '',
+      inputTemplate: '{{ $json.userprompt }}',
+      temperature: 0.3,
+      topP: 1,
+      maxTokens: 1024,
+      outputFormat: 'text',
+    },
+    renderNode: (title) => <LlmNode title={title} />,
+    renderConfig: (config, onChange) => (
+      <LlmNodeConfig config={config} onChange={onChange} />
+    ),
+  },
+};
+
+export function isNodeKind(value: string): value is NodeKind {
+  return Object.hasOwn(NODE_REGISTRY, value);
+}
+
+export function nodeKindByLabel(label: string): NodeKind | undefined {
+  return (Object.keys(NODE_REGISTRY) as NodeKind[]).find(
+    (kind) => NODE_REGISTRY[kind].label === label,
+  );
+}
+
+export function renderNodeConfig<K extends NodeKind>(
+  node: FlowNode<K>,
+  onChange: (patch: Partial<NodeConfigMap[K]>) => void,
+): ReactNode {
+  const definition: NodeDefinition<K> = NODE_REGISTRY[node.kind];
+  return definition.renderConfig(node.config, onChange);
+}
