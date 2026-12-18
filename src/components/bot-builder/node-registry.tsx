@@ -54,7 +54,16 @@ export const NODE_REGISTRY: { [K in NodeKind]: NodeDefinition<K> } = {
     typeLabel: 'Bảo vệ đầu vào',
     typeIcon: '/icons/bot-builder/shield-badge.svg',
     defaultName: 'Kiểm tra đầu vào',
-    defaultConfig: { onViolation: 'block', inputText: '{{input.message}}' },
+    defaultConfig: {
+      onViolation: 'block',
+      inputText: '{{input.message}}',
+      rules: [
+        { id: 'toxicity', label: 'Nội dung độc hại', enabled: true },
+        { id: 'prompt-injection', label: 'Prompt injection', enabled: true },
+        { id: 'pii', label: 'Thông tin cá nhân (PII)', enabled: true },
+        { id: 'banned-topics', label: 'Chủ đề bị cấm', enabled: false },
+      ],
+    },
     renderNode: (title) => <GuardrailNode title={title} />,
     renderConfig: (config, onChange) => (
       <GuardrailNodeConfig config={config} onChange={onChange} />
