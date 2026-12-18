@@ -50,7 +50,8 @@ Tab vào canvas để dùng phím mũi tên (giữ Shift để đi nhanh), +/−
 Kéo mục **LLM** từ thư viện bằng chuột, thả vào canvas để tạo node tại vị trí thả.
 Có thể thả nhiều lần; số bước tăng theo số node. Tọa độ thả tính theo pan/zoom hiện tại.
 Node mới hiển thị **Chưa cấu hình**. Node chỉ nằm trong bộ nhớ, tải lại trang sẽ xóa.
-Di chuyển node đã tạo, cấu hình, tìm kiếm, chạy thử và lưu chưa được triển khai.
+Kéo thẻ LLM đã tạo để di chuyển riêng node; tọa độ di chuyển tính theo mức zoom.
+Cấu hình, tìm kiếm, chạy thử và lưu chưa được triển khai.
 Chạy `npm run test:viewport` để kiểm tra phép đổi tọa độ và giới hạn zoom.
 
 ## Các lệnh
