@@ -17,9 +17,14 @@ export type LlmConfig = {
   outputFormat: 'text' | 'json';
 };
 
+export type GuardrailConfig = {
+  inputText: string;
+};
+
 export type NodeConfigMap = {
   llm: LlmConfig;
   agent: null;
+  'input-guardrail': GuardrailConfig;
 };
 
 export type NodeKind = keyof NodeConfigMap;
