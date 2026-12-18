@@ -7,6 +7,8 @@ import LlmNodeConfig from './llm/llm-node-config';
 import AgentNode from './agent/agent-node';
 import AgentNodeConfig from './agent/agent-node-config';
 import StartNode from './start/start-node';
+import StartNodeConfig from './start/start-node-config';
+import { START_MESSAGE_INPUT } from '@/utils/start-config';
 
 type NodeDefinition<K extends NodeKind> = {
   label: string;
@@ -29,9 +31,12 @@ export const NODE_REGISTRY: { [K in NodeKind]: NodeDefinition<K> } = {
     typeLabel: 'Bắt đầu',
     typeIcon: '/icons/bot-builder/start-chat.svg',
     defaultName: 'Bắt đầu hội thoại',
-    defaultConfig: null,
+    defaultConfig: { inputs: [START_MESSAGE_INPUT], historyLimit: 10 },
     hasInput: false,
     renderNode: (title) => <StartNode title={title} />,
+    renderConfig: (config, onChange) => (
+      <StartNodeConfig config={config} onChange={onChange} />
+    ),
   },
   llm: {
     label: 'LLM',
