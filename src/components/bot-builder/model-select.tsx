@@ -9,12 +9,14 @@ type ModelSelectProps = {
   value: string;
   options: readonly ModelOption[];
   onChange: (value: string) => void;
+  hint?: string;
 };
 
 export default function ModelSelect({
   value,
   options,
   onChange,
+  hint = 'Danh sách mẫu theo thiết kế; chưa kết nối nhà cung cấp.',
 }: ModelSelectProps) {
   const id = useId();
   const container = useRef<HTMLDivElement>(null);
@@ -61,7 +63,7 @@ export default function ModelSelect({
           />
         </Combobox.Trigger>
         <p id={`${id}-hint`} className="text-body-s text-cp-subtle">
-          Danh sách mẫu theo thiết kế; chưa kết nối nhà cung cấp.
+          {hint}
         </p>
         <Combobox.Portal container={container}>
           <Combobox.Positioner

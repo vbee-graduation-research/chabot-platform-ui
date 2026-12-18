@@ -46,7 +46,15 @@ export const NODE_REGISTRY: { [K in NodeKind]: NodeDefinition<K> } = {
     typeLabel: 'Agent',
     typeIcon: '/icons/bot-builder/agent-users.svg',
     defaultName: 'Hỗ trợ khách hàng',
-    defaultConfig: { instructions: '' },
+    defaultConfig: {
+      instructions: '',
+      modelId: 'gpt-4.1',
+      allowedTools: ['knowledge-retrieval', 'http-request'],
+      maxSteps: 6,
+      memoryMode: 'none',
+      errorHandling: 'stop',
+      approvalMode: 'write',
+    },
     renderNode: (title) => <AgentNode title={title} />,
     renderConfig: (config, onChange) => (
       <AgentNodeConfig config={config} onChange={onChange} />

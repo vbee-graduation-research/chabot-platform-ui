@@ -55,6 +55,9 @@ Kéo thẻ đã tạo để di chuyển riêng node; tọa độ di chuyển tí
 Agent dùng chung cơ chế kéo và di chuyển với LLM; hình kéo là chính thẻ Agent.
 Bấm node LLM hoặc Agent (hoặc Tab đến node rồi Enter/Space) để mở khung cấu hình bên phải.
 Panel Agent dùng phần tên bước chung và trường **Hướng dẫn Agent** để mô tả vai trò, nhiệm vụ và nguyên tắc.
+Agent còn có model, danh sách nhiều công cụ được phép và 4 tùy chọn nâng cao: số bước tối đa, bộ nhớ hội thoại, xử lý lỗi, yêu cầu phê duyệt.
+Mặc định: GPT-4.1, Knowledge Retrieval và HTTP Request, 6 bước, không dùng bộ nhớ, dừng khi lỗi và phê duyệt thao tác ghi.
+Các tùy chọn nâng cao chỉnh trực tiếp; số bước phải là số nguyên dương. Bỏ hết công cụ sẽ hiển thị nhắc chọn lại.
 Hướng dẫn mặc định trống, lưu riêng theo node trong bộ nhớ; giữ nguyên khi đóng/mở panel, chuyển node hoặc kéo node.
 Các trường riêng của Agent nằm trong `agent/agent-node-config.tsx`, ghép vào panel qua registry; chưa thực thi Agent.
 Đóng bằng nút × hoặc Escape sẽ trả focus về node. Bấm ngoài panel để đóng;
