@@ -4,7 +4,7 @@ import { Collapsible } from '@base-ui/react/collapsible';
 import { Field } from '@base-ui/react/field';
 import Image from 'next/image';
 import type { LlmConfig } from '@/types/bot-builder';
-import ConfigNumberField from './config-number-field';
+import ConfigNumberField from '../config-number-field';
 
 type LlmAdvancedConfigProps = {
   config: LlmConfig;

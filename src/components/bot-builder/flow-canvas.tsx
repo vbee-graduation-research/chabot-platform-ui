@@ -6,10 +6,10 @@ import { MAX_ZOOM, MIN_ZOOM, screenToCanvas } from '@/utils/canvas-viewport';
 import { NODE_DRAG_TYPE } from '@/utils/node-drag';
 import { useCanvasViewport } from '@/hooks/use-canvas-viewport';
 import { useNodeMovement } from '@/hooks/use-node-movement';
-import LlmNode from './llm-node';
+import LlmNode from './llm/llm-node';
 import CanvasNode from './canvas-node';
 import NodeConfigPanel from './node-config-panel';
-import LlmNodeConfig from './llm-node-config';
+import LlmNodeConfig from './llm/llm-node-config';
 
 const zoomControlClassName =
   'size-[var(--cp-control-height)] cursor-pointer rounded-cp-sm enabled:hover:bg-cp-surface-alt disabled:cursor-not-allowed disabled:text-cp-subtle disabled:opacity-50';

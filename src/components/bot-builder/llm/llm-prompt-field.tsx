@@ -1,6 +1,6 @@
 'use client';
 
-import ConfigTextarea from './config-textarea';
+import ConfigTextarea from '../config-textarea';
 
 type LlmPromptFieldProps = {
   value: string;

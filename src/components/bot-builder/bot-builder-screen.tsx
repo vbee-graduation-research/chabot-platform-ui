@@ -1,5 +1,5 @@
 import FlowCanvas from './flow-canvas';
-import LlmLibraryItem from './llm-library-item';
+import LlmLibraryItem from './llm/llm-library-item';
 
 // Only LLM supports drop-to-create; the remaining library entries are placeholders.
 const nodeGroups = [
