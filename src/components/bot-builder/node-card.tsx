@@ -46,20 +46,17 @@ export default function NodeCard({
           {summary}
         </p>
       </div>
-      {/* Visual ports only; connection behavior belongs to a separate increment. */}
-      <Image
-        src="/icons/bot-builder/node-input.svg"
-        width={14}
-        height={14}
-        alt="Cổng vào"
-        loading="eager"
-        className="absolute -top-[7px] left-1/2 -translate-x-1/2"
+      <span
+        aria-hidden="true"
+        data-port-visual
+        className="absolute top-1/2 -left-[7px] size-3.5 -translate-y-1/2 rounded-full border-2 border-cp-border-strong bg-cp-surface"
       />
       <Image
         src="/icons/bot-builder/node-output.svg"
+        data-port-visual
         width={14}
         height={14}
-        alt="Cổng ra"
+        alt=""
         loading="eager"
         className="absolute top-1/2 -right-[7px] -translate-y-1/2"
       />

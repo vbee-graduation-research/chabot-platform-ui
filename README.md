@@ -52,6 +52,10 @@ Kéo mục **LLM** hoặc **AI Agent** từ thư viện bằng chuột, thả v�
 Có thể thả nhiều lần; số bước tăng theo số node. Tọa độ thả tính theo pan/zoom hiện tại.
 LLM mới hiển thị **Chưa cấu hình**. Node chỉ nằm trong bộ nhớ, tải lại trang sẽ xóa.
 Kéo thẻ đã tạo để di chuyển riêng node; tọa độ di chuyển tính theo mức zoom.
+Nối theo luồng chính của n8n: cổng vào tròn rỗng bên trái, cổng ra tròn đặc bên phải; đường cong có mũi tên và giữ hướng phải → trái khi di chuyển node.
+Kéo từ cổng ra đến gần cổng vào (vùng bắt dính 60px trên màn hình) hoặc thả vào thân node đích để nối. Node hợp lệ được làm nổi bật; đường nối cập nhật theo pan/zoom.
+Có thể dùng Tab rồi Enter/Space trên cổng ra và trên node đích/cổng vào để nối bằng bàn phím. Escape hoặc thả ra ngoài vùng nhận để hủy.
+Không tạo kết nối trùng hoặc nối node vào chính nó. Kết nối chỉ lưu trong bộ nhớ, tải lại trang sẽ xóa.
 Agent dùng chung cơ chế kéo và di chuyển với LLM; hình kéo là chính thẻ Agent.
 Bấm node LLM hoặc Agent (hoặc Tab đến node rồi Enter/Space) để mở khung cấu hình bên phải.
 Panel Agent dùng phần tên bước chung và trường **Hướng dẫn Agent** để mô tả vai trò, nhiệm vụ và nguyên tắc.

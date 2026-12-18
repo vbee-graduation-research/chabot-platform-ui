@@ -1,0 +1,140 @@
+import { useRef, useState, type PointerEvent, type RefObject } from 'react';
+import type { ConnectionDraft, FlowEdge } from '@/types/bot-builder';
+import { screenToCanvas, type Viewport } from '@/utils/canvas-viewport';
+import { canConnect } from '@/utils/node-connections';
+
+export function useNodeConnections(
+  surfaceRef: RefObject<HTMLDivElement | null>,
+  viewport: Viewport,
+) {
+  const [edges, setEdges] = useState<FlowEdge[]>([]);
+  const [draft, setDraft] = useState<ConnectionDraft | null>(null);
+  const drag = useRef<{
+    source: string;
+    pointerId: number;
+    element: HTMLButtonElement;
+  } | null>(null);
+
+  function pointAt(x: number, y: number) {
+    const rect = surfaceRef.current!.getBoundingClientRect();
+    return screenToCanvas({ x: x - rect.left, y: y - rect.top }, viewport);
+  }
+
+  function targetAt(event: PointerEvent<HTMLButtonElement>, source: string) {
+    const surface = surfaceRef.current;
+    const hit = document.elementFromPoint(event.clientX, event.clientY);
+    if (!surface || !hit || !surface.contains(hit)) return null;
+    const node = hit.closest<HTMLElement>('[data-canvas-node]');
+    if (node) {
+      const target = node.dataset.nodeId;
+      return target && canConnect(edges, source, target) ? target : null;
+    }
+    // n8n uses a 60px connection radius; node bodies also remain drop targets.
+    let nearest: string | null = null;
+    let distance = 60;
+    for (const candidate of surface.querySelectorAll<HTMLElement>(
+      '[data-canvas-node]',
+    )) {
+      const id = candidate.dataset.nodeId;
+      if (!id || !canConnect(edges, source, id)) continue;
+      const rect = candidate.getBoundingClientRect();
+      const delta = Math.hypot(
+        event.clientX - rect.left,
+        event.clientY - (rect.top + rect.height / 2),
+      );
+      if (delta < distance) {
+        nearest = id;
+        distance = delta;
+      }
+    }
+    return nearest;
+  }
+
+  function connect(source: string, target: string) {
+    setEdges((current) =>
+      canConnect(current, source, target)
+        ? [...current, { id: crypto.randomUUID(), source, target }]
+        : current,
+    );
+  }
+
+  function cancel() {
+    const previous = drag.current;
+    drag.current = null;
+    setDraft(null);
+    if (previous?.element.hasPointerCapture(previous.pointerId))
+      previous.element.releasePointerCapture(previous.pointerId);
+  }
+
+  function start(event: PointerEvent<HTMLButtonElement>, source: string) {
+    if (
+      !event.isPrimary ||
+      event.button !== 0 ||
+      drag.current ||
+      !surfaceRef.current
+    )
+      return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.currentTarget.focus({ preventScroll: true });
+    event.currentTarget.setPointerCapture(event.pointerId);
+    drag.current = {
+      source,
+      pointerId: event.pointerId,
+      element: event.currentTarget,
+    };
+    setDraft({
+      source,
+      target: null,
+      point: pointAt(event.clientX, event.clientY),
+    });
+  }
+
+  function move(event: PointerEvent<HTMLButtonElement>) {
+    const previous = drag.current;
+    if (!previous || previous.pointerId !== event.pointerId) return;
+    event.stopPropagation();
+    setDraft({
+      source: previous.source,
+      target: targetAt(event, previous.source),
+      point: pointAt(event.clientX, event.clientY),
+    });
+  }
+
+  function stop(event: PointerEvent<HTMLButtonElement>) {
+    const previous = drag.current;
+    if (!previous || previous.pointerId !== event.pointerId) return;
+    event.stopPropagation();
+    const target = targetAt(event, previous.source);
+    if (target) connect(previous.source, target);
+    cancel();
+  }
+
+  function startFromKeyboard(id: string, element: HTMLButtonElement) {
+    if (drag.current || !surfaceRef.current) return;
+    const rect = element.getBoundingClientRect();
+    setDraft({
+      source: id,
+      target: null,
+      point: pointAt(rect.x + rect.width / 2, rect.y + rect.height / 2),
+    });
+  }
+
+  function connectTo(id: string) {
+    if (draft) {
+      connect(draft.source, id);
+      cancel();
+    }
+  }
+
+  return {
+    edges,
+    draft,
+    start,
+    move,
+    stop,
+    cancel,
+    startFromKeyboard,
+    connectTo,
+  };
+}

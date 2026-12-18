@@ -6,6 +6,8 @@ import { MAX_ZOOM, MIN_ZOOM, screenToCanvas } from '@/utils/canvas-viewport';
 import { NODE_DRAG_TYPE } from '@/utils/node-drag';
 import { useCanvasViewport } from '@/hooks/use-canvas-viewport';
 import { useNodeMovement } from '@/hooks/use-node-movement';
+import { useNodeConnections } from '@/hooks/use-node-connections';
+import ConnectionLayer from './connection-layer';
 import CanvasNode from './canvas-node';
 import NodeConfigPanel from './node-config-panel';
 import { NODE_REGISTRY, isNodeKind, renderNodeConfig } from './node-registry';
@@ -30,6 +32,7 @@ export default function FlowCanvas() {
     stopPan,
     handleKeyDown,
   } = useCanvasViewport();
+  const connections = useNodeConnections(surfaceRef, viewport);
 
   const movement = useNodeMovement(viewport.zoom, (id, delta) => {
     setNodes((current) =>
@@ -84,7 +87,11 @@ export default function FlowCanvas() {
       aria-labelledby="flow-heading"
       data-panel-open={selectedId !== null}
       onKeyDown={(event) => {
-        if (event.key === 'Escape' && selectedId !== null) {
+        if (event.key === 'Escape' && connections.draft) {
+          event.preventDefault();
+          event.stopPropagation();
+          connections.cancel();
+        } else if (event.key === 'Escape' && selectedId !== null) {
           event.preventDefault();
           event.stopPropagation();
           closePanel();
@@ -104,7 +111,10 @@ export default function FlowCanvas() {
           backgroundPosition: `${viewport.x}px ${viewport.y}px`,
           backgroundSize: `${24 * viewport.zoom}px ${24 * viewport.zoom}px`,
         }}
-        onPointerDown={startPan}
+        onPointerDown={(event) => {
+          if (connections.draft) connections.cancel();
+          startPan(event);
+        }}
         onPointerMove={movePan}
         onPointerUp={stopPan}
         onPointerCancel={stopPan}
@@ -123,6 +133,11 @@ export default function FlowCanvas() {
             transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})`,
           }}
         >
+          <ConnectionLayer
+            nodes={nodes}
+            edges={connections.edges}
+            draft={connections.draft}
+          />
           {nodes.map((node) => (
             <CanvasNode
               key={node.id}
@@ -130,6 +145,7 @@ export default function FlowCanvas() {
               label={`${NODE_REGISTRY[node.kind].renderConfig ? 'Mở cấu hình ' : ''}${NODE_REGISTRY[node.kind].label}: ${node.name.trim() || 'Chưa đặt tên'}`}
               selected={selectedId === node.id}
               movement={movement}
+              connections={connections}
               onSelect={
                 NODE_REGISTRY[node.kind].renderConfig
                   ? (id, trigger) => {
@@ -150,7 +166,9 @@ export default function FlowCanvas() {
         <h2 id="flow-heading" className="text-label-m">
           Luồng chính
         </h2>
-        <span className="text-meta-s text-cp-muted">{nodes.length} bước</span>
+        <span className="text-meta-s text-cp-muted">
+          {nodes.length} bước · {connections.edges.length} kết nối
+        </span>
       </div>
       <div className="pointer-events-none relative mt-auto flex flex-wrap items-end justify-between gap-cp-3">
         <div
@@ -193,10 +211,12 @@ export default function FlowCanvas() {
         </div>
         <p
           id="canvas-instructions"
+          role="status"
           className="max-w-72 rounded-cp-sm bg-cp-bg p-cp-2 text-meta-s text-cp-muted"
         >
-          Kéo nền hoặc cuộn để di chuyển. Ctrl/⌘ + cuộn để zoom. Khi chọn
-          canvas: phím mũi tên để di chuyển, +/− để zoom, 0 để đặt lại.
+          {connections.draft
+            ? 'Thả vào node đích để nối. Escape để hủy.'
+            : 'Kéo từ cổng ra đến node khác để nối. Kéo nền để di chuyển, Ctrl/⌘ + cuộn để zoom.'}
         </p>
       </div>
       {selectedNode && selectedDefinition?.renderConfig && (
