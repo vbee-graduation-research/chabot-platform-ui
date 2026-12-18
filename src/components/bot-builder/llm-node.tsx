@@ -5,7 +5,6 @@ type LlmNodeProps = {
   summary?: string;
 };
 
-// TODO(feat/builder-drop-llm-node): Mount this card when an LLM is dropped onto the canvas.
 export default function LlmNode({
   title = 'Soạn câu trả lời',
   summary = 'Chưa cấu hình',
@@ -23,6 +22,7 @@ export default function LlmNode({
               width={20}
               height={20}
               alt=""
+              loading="eager"
             />
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-cp-1">
@@ -36,6 +36,7 @@ export default function LlmNode({
             width={18}
             height={18}
             alt=""
+            loading="eager"
             className="shrink-0"
           />
         </div>
@@ -49,6 +50,7 @@ export default function LlmNode({
         width={14}
         height={14}
         alt="Cổng vào"
+        loading="eager"
         className="absolute -top-[7px] left-1/2 -translate-x-1/2"
       />
       <Image
@@ -56,6 +58,7 @@ export default function LlmNode({
         width={14}
         height={14}
         alt="Cổng ra"
+        loading="eager"
         className="absolute top-1/2 -right-[7px] -translate-y-1/2"
       />
     </article>

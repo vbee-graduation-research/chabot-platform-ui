@@ -4,6 +4,16 @@ export const INITIAL_VIEWPORT: Viewport = { x: 0, y: 0, zoom: 1 };
 export const MIN_ZOOM = 0.25;
 export const MAX_ZOOM = 2;
 
+export function screenToCanvas(
+  point: { x: number; y: number },
+  viewport: Viewport,
+) {
+  return {
+    x: (point.x - viewport.x) / viewport.zoom,
+    y: (point.y - viewport.y) / viewport.zoom,
+  };
+}
+
 export function zoomAt(
   viewport: Viewport,
   requestedZoom: number,

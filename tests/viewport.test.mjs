@@ -1,6 +1,21 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { zoomAt } from '../src/utils/canvas-viewport.ts';
+import { screenToCanvas, zoomAt } from '../src/utils/canvas-viewport.ts';
+
+test('drop coordinates account for pan and zoom, including negative world positions', () => {
+  assert.deepEqual(
+    screenToCanvas({ x: 300, y: 200 }, { x: 0, y: 0, zoom: 1 }),
+    { x: 300, y: 200 },
+  );
+  assert.deepEqual(
+    screenToCanvas({ x: 300, y: 200 }, { x: 120, y: -80, zoom: 0.5 }),
+    { x: 360, y: 560 },
+  );
+  assert.deepEqual(
+    screenToCanvas({ x: 40, y: 20 }, { x: 120, y: 80, zoom: 2 }),
+    { x: -40, y: -30 },
+  );
+});
 
 test('zoom preserves the world point under its anchor after panning', () => {
   const before = { x: 120, y: -80, zoom: 0.5 };

@@ -1,12 +1,18 @@
 'use client';
 
-import { MAX_ZOOM, MIN_ZOOM } from '@/utils/canvas-viewport';
+import { useState, type DragEvent } from 'react';
+import { MAX_ZOOM, MIN_ZOOM, screenToCanvas } from '@/utils/canvas-viewport';
+import { NODE_DRAG_TYPE } from '@/utils/node-drag';
 import { useCanvasViewport } from '@/hooks/use-canvas-viewport';
+import LlmNode from './llm-node';
 
 const zoomControlClassName =
   'size-[var(--cp-control-height)] cursor-pointer rounded-cp-sm enabled:hover:bg-cp-surface-alt disabled:cursor-not-allowed disabled:text-cp-subtle disabled:opacity-50';
 
 export default function FlowCanvas() {
+  const [nodes, setNodes] = useState<{ id: string; x: number; y: number }[]>(
+    [],
+  );
   const {
     surfaceRef,
     viewport,
@@ -18,6 +24,18 @@ export default function FlowCanvas() {
     stopPan,
     handleKeyDown,
   } = useCanvasViewport();
+
+  function handleDrop(event: DragEvent<HTMLDivElement>) {
+    if (event.dataTransfer.getData(NODE_DRAG_TYPE) !== 'llm') return;
+    event.preventDefault();
+    const rect = event.currentTarget.getBoundingClientRect();
+    const position = screenToCanvas(
+      { x: event.clientX - rect.left, y: event.clientY - rect.top },
+      viewport,
+    );
+    const node = { id: crypto.randomUUID(), ...position };
+    setNodes((current) => [...current, node]);
+  }
 
   return (
     <section
@@ -42,20 +60,35 @@ export default function FlowCanvas() {
         onPointerCancel={stopPan}
         onLostPointerCapture={stopPan}
         onKeyDown={handleKeyDown}
+        onDragOver={(event) => {
+          if (!event.dataTransfer.types.includes(NODE_DRAG_TYPE)) return;
+          event.preventDefault();
+          event.dataTransfer.dropEffect = 'copy';
+        }}
+        onDrop={handleDrop}
       >
-        {/* TODO: Render real flow nodes in this transformed layer in feat/builder-start-node. */}
         <div
           className="pointer-events-none absolute inset-0 origin-top-left"
           style={{
             transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})`,
           }}
-        />
+        >
+          {nodes.map((node) => (
+            <div
+              key={node.id}
+              className="absolute"
+              style={{ left: node.x, top: node.y }}
+            >
+              <LlmNode />
+            </div>
+          ))}
+        </div>
       </div>
       <div className="pointer-events-none relative flex flex-wrap items-center gap-cp-3">
         <h2 id="flow-heading" className="text-label-m">
           Luồng chính
         </h2>
-        <span className="text-meta-s text-cp-muted">0 bước</span>
+        <span className="text-meta-s text-cp-muted">{nodes.length} bước</span>
       </div>
       <div className="pointer-events-none relative mt-auto flex flex-wrap items-end justify-between gap-cp-3">
         <div
