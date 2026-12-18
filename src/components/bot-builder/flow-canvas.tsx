@@ -68,7 +68,15 @@ export default function FlowCanvas() {
       id: crypto.randomUUID(),
       name: 'Soạn câu trả lời',
       ...position,
-      config: { systemPrompt: '', modelId: '', inputField: 'userprompt' },
+      config: {
+        systemPrompt: '',
+        modelId: '',
+        inputTemplate: '{{ $json.userprompt }}',
+        temperature: 0.3,
+        topP: 1,
+        maxTokens: 1024,
+        outputFormat: 'text',
+      },
     };
     setNodes((current) => [...current, node]);
   }

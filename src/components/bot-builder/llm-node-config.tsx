@@ -2,6 +2,7 @@ import type { LlmConfig } from '@/types/bot-builder';
 import LlmPromptField from './llm-prompt-field';
 import LlmModelField from './llm-model-field';
 import LlmInputTemplateField from './llm-input-template-field';
+import LlmAdvancedConfig from './llm-advanced-config';
 
 type LlmNodeConfigProps = {
   config: LlmConfig;
@@ -23,9 +24,10 @@ export default function LlmNodeConfig({
         onChange={(systemPrompt) => onChange({ systemPrompt })}
       />
       <LlmInputTemplateField
-        value={config.inputField}
-        onChange={(inputField) => onChange({ inputField })}
+        value={config.inputTemplate}
+        onChange={(inputTemplate) => onChange({ inputTemplate })}
       />
+      <LlmAdvancedConfig config={config} onChange={onChange} />
     </>
   );
 }
