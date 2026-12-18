@@ -55,7 +55,11 @@ Bấm node (hoặc Tab đến node rồi Enter/Space) để mở khung cấu hì
 Đóng bằng nút × hoặc Escape sẽ trả focus về node. Bấm ngoài panel để đóng;
 bấm node khác để chuyển cấu hình. Kéo node không mở panel.
 `CanvasNode` dùng chung tương tác chọn/kéo; `NodeConfigPanel` nhận nội dung qua `children`
-để các loại node khác có thể dùng lại. Các trường cấu hình LLM sẽ được bổ sung sau.
+để các loại node khác có thể dùng lại. `FlowNode<TConfig>` chứa cấu hình riêng cho từng node;
+`ConfigTextarea` dùng chung nhãn, mô tả và ô nhập nhiều dòng.
+Prompt hệ thống cập nhật ngay trong bộ nhớ, giữ nguyên khi đóng/mở panel, đổi node hoặc kéo node.
+Tải lại trang sẽ xóa cả node và prompt. Model và tham số LLM sẽ được bổ sung sau;
+chưa có thao tác chạy LLM hay lưu cấu hình lên server.
 Tìm kiếm, chạy thử và lưu chưa được triển khai.
 Chạy `npm run test:viewport` để kiểm tra phép đổi tọa độ và giới hạn zoom.
 

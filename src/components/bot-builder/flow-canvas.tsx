@@ -1,7 +1,7 @@
 'use client';
 
-import Image from 'next/image';
 import { useRef, useState, type DragEvent } from 'react';
+import type { FlowNode, LlmConfig } from '@/types/bot-builder';
 import { MAX_ZOOM, MIN_ZOOM, screenToCanvas } from '@/utils/canvas-viewport';
 import { NODE_DRAG_TYPE } from '@/utils/node-drag';
 import { useCanvasViewport } from '@/hooks/use-canvas-viewport';
@@ -9,15 +9,15 @@ import { useNodeMovement } from '@/hooks/use-node-movement';
 import LlmNode from './llm-node';
 import CanvasNode from './canvas-node';
 import NodeConfigPanel from './node-config-panel';
+import LlmNodeConfig from './llm-node-config';
 
 const zoomControlClassName =
   'size-[var(--cp-control-height)] cursor-pointer rounded-cp-sm enabled:hover:bg-cp-surface-alt disabled:cursor-not-allowed disabled:text-cp-subtle disabled:opacity-50';
 
 export default function FlowCanvas() {
-  const [nodes, setNodes] = useState<{ id: string; x: number; y: number }[]>(
-    [],
-  );
+  const [nodes, setNodes] = useState<FlowNode<LlmConfig>[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedNode = nodes.find((node) => node.id === selectedId);
   const selectedTrigger = useRef<HTMLDivElement | null>(null);
   const {
     surfaceRef,
@@ -46,6 +46,16 @@ export default function FlowCanvas() {
     if (restoreFocus) selectedTrigger.current?.focus({ preventScroll: true });
   }
 
+  function updateNodeConfig(id: string, patch: Partial<LlmConfig>) {
+    setNodes((current) =>
+      current.map((node) =>
+        node.id === id
+          ? { ...node, config: { ...node.config, ...patch } }
+          : node,
+      ),
+    );
+  }
+
   function handleDrop(event: DragEvent<HTMLDivElement>) {
     if (event.dataTransfer.getData(NODE_DRAG_TYPE) !== 'llm') return;
     event.preventDefault();
@@ -54,7 +64,11 @@ export default function FlowCanvas() {
       { x: event.clientX - rect.left, y: event.clientY - rect.top },
       viewport,
     );
-    const node = { id: crypto.randomUUID(), ...position };
+    const node: FlowNode<LlmConfig> = {
+      id: crypto.randomUUID(),
+      ...position,
+      config: { systemPrompt: '' },
+    };
     setNodes((current) => [...current, node]);
   }
 
@@ -172,19 +186,12 @@ export default function FlowCanvas() {
           canvas: phím mũi tên để di chuyển, +/− để zoom, 0 để đặt lại.
         </p>
       </div>
-      {selectedId !== null && (
-        <NodeConfigPanel onClose={closePanel}>
-          <h3 className="text-label-l">Soạn câu trả lời</h3>
-          <span className="inline-flex min-h-7 items-center gap-[6px] rounded-cp-sm border border-cp-border bg-cp-surface-alt px-[10px] py-[3px] text-label-m text-cp-muted">
-            <Image
-              src="/icons/bot-builder/llm-badge.svg"
-              width={14}
-              height={14}
-              alt=""
-            />
-            LLM
-          </span>
-          <p className="text-body-s text-cp-muted">Node chưa được cấu hình.</p>
+      {selectedNode && (
+        <NodeConfigPanel key={selectedNode.id} onClose={closePanel}>
+          <LlmNodeConfig
+            config={selectedNode.config}
+            onChange={(patch) => updateNodeConfig(selectedNode.id, patch)}
+          />
         </NodeConfigPanel>
       )}
     </section>
