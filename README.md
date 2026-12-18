@@ -58,9 +58,13 @@ bấm node khác để chuyển cấu hình. Kéo node không mở panel.
 để các loại node khác có thể dùng lại. `FlowNode<TConfig>` chứa cấu hình riêng cho từng node;
 `ConfigTextarea` dùng chung nhãn, mô tả và ô nhập nhiều dòng.
 Prompt hệ thống cập nhật ngay trong bộ nhớ, giữ nguyên khi đóng/mở panel, đổi node hoặc kéo node.
-Tải lại trang sẽ xóa cả node và prompt. Model và tham số LLM sẽ được bổ sung sau;
+Model có thể tìm kiếm và chọn riêng cho từng node; đổi model không làm mất prompt.
+`LlmModelField` được ghép vào panel LLM, còn `ModelSelect` nhận danh sách qua props để dùng lại.
+Danh sách trong `llm-models.ts` là dữ liệu mẫu theo Figma, chưa phản ánh quyền truy cập thật.
+TODO: thay bằng API danh sách model được cấp quyền khi có backend.
+Tải lại trang sẽ xóa node và cấu hình. Tham số LLM sẽ được bổ sung sau;
 chưa có thao tác chạy LLM hay lưu cấu hình lên server.
-Tìm kiếm, chạy thử và lưu chưa được triển khai.
+Tìm node trong thư viện, chạy thử và lưu chưa được triển khai.
 Chạy `npm run test:viewport` để kiểm tra phép đổi tọa độ và giới hạn zoom.
 
 ## Các lệnh

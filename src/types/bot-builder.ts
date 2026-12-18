@@ -7,4 +7,5 @@ export type FlowNode<TConfig> = {
 
 export type LlmConfig = {
   systemPrompt: string;
+  modelId: string;
 };
