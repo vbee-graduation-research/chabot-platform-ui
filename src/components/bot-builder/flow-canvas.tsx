@@ -1,11 +1,14 @@
 'use client';
 
-import { useState, type DragEvent } from 'react';
+import Image from 'next/image';
+import { useRef, useState, type DragEvent } from 'react';
 import { MAX_ZOOM, MIN_ZOOM, screenToCanvas } from '@/utils/canvas-viewport';
 import { NODE_DRAG_TYPE } from '@/utils/node-drag';
 import { useCanvasViewport } from '@/hooks/use-canvas-viewport';
 import { useNodeMovement } from '@/hooks/use-node-movement';
 import LlmNode from './llm-node';
+import CanvasNode from './canvas-node';
+import NodeConfigPanel from './node-config-panel';
 
 const zoomControlClassName =
   'size-[var(--cp-control-height)] cursor-pointer rounded-cp-sm enabled:hover:bg-cp-surface-alt disabled:cursor-not-allowed disabled:text-cp-subtle disabled:opacity-50';
@@ -14,6 +17,8 @@ export default function FlowCanvas() {
   const [nodes, setNodes] = useState<{ id: string; x: number; y: number }[]>(
     [],
   );
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedTrigger = useRef<HTMLDivElement | null>(null);
   const {
     surfaceRef,
     viewport,
@@ -26,18 +31,20 @@ export default function FlowCanvas() {
     handleKeyDown,
   } = useCanvasViewport();
 
-  const { startMove, move, stopMove } = useNodeMovement(
-    viewport.zoom,
-    (id, delta) => {
-      setNodes((current) =>
-        current.map((node) =>
-          node.id === id
-            ? { ...node, x: node.x + delta.x, y: node.y + delta.y }
-            : node,
-        ),
-      );
-    },
-  );
+  const movement = useNodeMovement(viewport.zoom, (id, delta) => {
+    setNodes((current) =>
+      current.map((node) =>
+        node.id === id
+          ? { ...node, x: node.x + delta.x, y: node.y + delta.y }
+          : node,
+      ),
+    );
+  });
+
+  function closePanel(restoreFocus = true) {
+    setSelectedId(null);
+    if (restoreFocus) selectedTrigger.current?.focus({ preventScroll: true });
+  }
 
   function handleDrop(event: DragEvent<HTMLDivElement>) {
     if (event.dataTransfer.getData(NODE_DRAG_TYPE) !== 'llm') return;
@@ -54,7 +61,15 @@ export default function FlowCanvas() {
   return (
     <section
       aria-labelledby="flow-heading"
-      className="relative flex min-h-[400px] min-w-0 flex-col gap-cp-4 overflow-hidden bg-cp-bg p-cp-6"
+      data-panel-open={selectedId !== null}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && selectedId !== null) {
+          event.preventDefault();
+          event.stopPropagation();
+          closePanel();
+        }
+      }}
+      className="group/canvas relative flex min-h-[400px] min-w-0 flex-col gap-cp-4 overflow-hidden bg-cp-bg p-cp-6 lg:data-[panel-open=true]:pr-[460px]"
     >
       <div
         ref={surfaceRef}
@@ -62,7 +77,7 @@ export default function FlowCanvas() {
         aria-label="Canvas hội thoại"
         aria-describedby="canvas-instructions"
         tabIndex={0}
-        className="absolute inset-0 cursor-grab touch-pinch-zoom overflow-hidden bg-[radial-gradient(var(--cp-border)_1px,transparent_1px)] select-none focus-visible:outline-offset-[calc(-1*var(--cp-focus-width))] data-[panning=true]:cursor-grabbing"
+        className="absolute inset-0 cursor-grab touch-pinch-zoom overflow-hidden bg-[radial-gradient(var(--cp-border)_1px,transparent_1px)] select-none focus-visible:outline-offset-[calc(-1*var(--cp-focus-width))] data-[panning=true]:cursor-grabbing lg:group-data-[panel-open=true]/canvas:right-[436px]"
         data-panning={isDragging}
         style={{
           backgroundPosition: `${viewport.x}px ${viewport.y}px`,
@@ -88,19 +103,19 @@ export default function FlowCanvas() {
           }}
         >
           {nodes.map((node) => (
-            <div
+            <CanvasNode
               key={node.id}
-              className="pointer-events-auto absolute cursor-grab touch-none select-none active:cursor-grabbing"
-              style={{ left: node.x, top: node.y }}
-              onPointerDown={(event) => startMove(event, node.id)}
-              onPointerMove={move}
-              onPointerUp={stopMove}
-              onPointerCancel={stopMove}
-              onLostPointerCapture={stopMove}
-              onDragStart={(event) => event.preventDefault()}
+              {...node}
+              label="Mở cấu hình LLM: Soạn câu trả lời"
+              selected={selectedId === node.id}
+              movement={movement}
+              onSelect={(id, trigger) => {
+                selectedTrigger.current = trigger;
+                setSelectedId(id);
+              }}
             >
               <LlmNode />
-            </div>
+            </CanvasNode>
           ))}
         </div>
       </div>
@@ -157,6 +172,21 @@ export default function FlowCanvas() {
           canvas: phím mũi tên để di chuyển, +/− để zoom, 0 để đặt lại.
         </p>
       </div>
+      {selectedId !== null && (
+        <NodeConfigPanel onClose={closePanel}>
+          <h3 className="text-label-l">Soạn câu trả lời</h3>
+          <span className="inline-flex min-h-7 items-center gap-[6px] rounded-cp-sm border border-cp-border bg-cp-surface-alt px-[10px] py-[3px] text-label-m text-cp-muted">
+            <Image
+              src="/icons/bot-builder/llm-badge.svg"
+              width={14}
+              height={14}
+              alt=""
+            />
+            LLM
+          </span>
+          <p className="text-body-s text-cp-muted">Node chưa được cấu hình.</p>
+        </NodeConfigPanel>
+      )}
     </section>
   );
 }

@@ -51,7 +51,12 @@ Kéo mục **LLM** từ thư viện bằng chuột, thả vào canvas để tạ
 Có thể thả nhiều lần; số bước tăng theo số node. Tọa độ thả tính theo pan/zoom hiện tại.
 Node mới hiển thị **Chưa cấu hình**. Node chỉ nằm trong bộ nhớ, tải lại trang sẽ xóa.
 Kéo thẻ LLM đã tạo để di chuyển riêng node; tọa độ di chuyển tính theo mức zoom.
-Cấu hình, tìm kiếm, chạy thử và lưu chưa được triển khai.
+Bấm node (hoặc Tab đến node rồi Enter/Space) để mở khung cấu hình bên phải.
+Đóng bằng nút × hoặc Escape sẽ trả focus về node. Bấm ngoài panel để đóng;
+bấm node khác để chuyển cấu hình. Kéo node không mở panel.
+`CanvasNode` dùng chung tương tác chọn/kéo; `NodeConfigPanel` nhận nội dung qua `children`
+để các loại node khác có thể dùng lại. Các trường cấu hình LLM sẽ được bổ sung sau.
+Tìm kiếm, chạy thử và lưu chưa được triển khai.
 Chạy `npm run test:viewport` để kiểm tra phép đổi tọa độ và giới hạn zoom.
 
 ## Các lệnh
