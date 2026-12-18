@@ -64,7 +64,11 @@ Tên bước được sửa trong panel chung, cập nhật ngay trên canvas v�
 `LlmModelField` được ghép vào panel LLM, còn `ModelSelect` nhận danh sách qua props để dùng lại.
 Danh sách trong `llm-models.ts` là dữ liệu mẫu theo Figma, chưa phản ánh quyền truy cập thật.
 TODO: thay bằng API danh sách model được cấp quyền khi có backend.
-Tải lại trang sẽ xóa node và cấu hình. Tham số LLM sẽ được bổ sung sau;
+Advanced options gồm Temperature (0–2), Top P (0–1), giới hạn phản hồi (số nguyên dương)
+và định dạng Văn bản/JSON. Các trường luôn chỉnh sửa được và lưu riêng theo node.
+Giá trị mặc định lần lượt là `0.3`, `1`, `1024` và `Văn bản`; không chỉnh sửa thì giữ nguyên.
+Ô số đưa giá trị về khoảng cho phép khi rời ô; giới hạn phản hồi được làm tròn thành số nguyên.
+Tải lại trang sẽ xóa node và cấu hình;
 chưa có thao tác chạy LLM hay lưu cấu hình lên server.
 Tìm node trong thư viện, chạy thử và lưu chưa được triển khai.
 Chạy `npm run test:viewport` để kiểm tra phép đổi tọa độ và giới hạn zoom.

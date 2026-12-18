@@ -10,4 +10,8 @@ export type LlmConfig = {
   systemPrompt: string;
   modelId: string;
   inputField: string;
+  temperature: number | null;
+  topP: number | null;
+  maxTokens: number | null;
+  outputFormat: 'text' | 'json';
 };
