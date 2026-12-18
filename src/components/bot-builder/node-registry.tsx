@@ -54,7 +54,7 @@ export const NODE_REGISTRY: { [K in NodeKind]: NodeDefinition<K> } = {
     typeLabel: 'Bảo vệ đầu vào',
     typeIcon: '/icons/bot-builder/shield-badge.svg',
     defaultName: 'Kiểm tra đầu vào',
-    defaultConfig: { inputText: '{{input.message}}' },
+    defaultConfig: { onViolation: 'block', inputText: '{{input.message}}' },
     renderNode: (title) => <GuardrailNode title={title} />,
     renderConfig: (config, onChange) => (
       <GuardrailNodeConfig config={config} onChange={onChange} />

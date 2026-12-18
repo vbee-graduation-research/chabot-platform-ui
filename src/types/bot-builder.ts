@@ -17,7 +17,10 @@ export type LlmConfig = {
   outputFormat: 'text' | 'json';
 };
 
+export type GuardrailViolationAction = 'block' | 'redact' | 'warn';
+
 export type GuardrailConfig = {
+  onViolation: GuardrailViolationAction;
   inputText: string;
 };
 
