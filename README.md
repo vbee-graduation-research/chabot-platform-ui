@@ -54,7 +54,9 @@ LLM mới hiển thị **Chưa cấu hình**. Node chỉ nằm trong bộ nhớ,
 Kéo thẻ đã tạo để di chuyển riêng node; tọa độ di chuyển tính theo mức zoom.
 Agent dùng chung cơ chế kéo và di chuyển với LLM; hình kéo là chính thẻ Agent.
 Bấm node LLM hoặc Agent (hoặc Tab đến node rồi Enter/Space) để mở khung cấu hình bên phải.
-Panel Agent hiện hỗ trợ đổi tên bước qua panel chung; các trường riêng của Agent sẽ được bổ sung ở commit sau.
+Panel Agent dùng phần tên bước chung và trường **Hướng dẫn Agent** để mô tả vai trò, nhiệm vụ và nguyên tắc.
+Hướng dẫn mặc định trống, lưu riêng theo node trong bộ nhớ; giữ nguyên khi đóng/mở panel, chuyển node hoặc kéo node.
+Các trường riêng của Agent nằm trong `agent/agent-node-config.tsx`, ghép vào panel qua registry; chưa thực thi Agent.
 Đóng bằng nút × hoặc Escape sẽ trả focus về node. Bấm ngoài panel để đóng;
 bấm node khác để chuyển cấu hình. Kéo node không mở panel.
 `CanvasNode` dùng chung tương tác chọn/kéo; `NodeConfigPanel` nhận nội dung qua `children`

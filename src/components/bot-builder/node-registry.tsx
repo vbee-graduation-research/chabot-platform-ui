@@ -5,6 +5,7 @@ import GuardrailNodeConfig from './guardrail/guardrail-node-config';
 import LlmNode from './llm/llm-node';
 import LlmNodeConfig from './llm/llm-node-config';
 import AgentNode from './agent/agent-node';
+import AgentNodeConfig from './agent/agent-node-config';
 
 type NodeDefinition<K extends NodeKind> = {
   label: string;
@@ -45,9 +46,11 @@ export const NODE_REGISTRY: { [K in NodeKind]: NodeDefinition<K> } = {
     typeLabel: 'Agent',
     typeIcon: '/icons/bot-builder/agent-users.svg',
     defaultName: 'Hỗ trợ khách hàng',
-    defaultConfig: null,
+    defaultConfig: { instructions: '' },
     renderNode: (title) => <AgentNode title={title} />,
-    renderConfig: () => null,
+    renderConfig: (config, onChange) => (
+      <AgentNodeConfig config={config} onChange={onChange} />
+    ),
   },
   'input-guardrail': {
     label: 'Input Guardrail',

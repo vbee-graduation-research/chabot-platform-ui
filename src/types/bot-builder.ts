@@ -21,9 +21,13 @@ export type GuardrailConfig = {
   inputText: string;
 };
 
+export type AgentConfig = {
+  instructions: string;
+};
+
 export type NodeConfigMap = {
   llm: LlmConfig;
-  agent: null;
+  agent: AgentConfig;
   'input-guardrail': GuardrailConfig;
 };
 
