@@ -43,3 +43,10 @@ export type NodeConfigMap = {
 };
 
 export type NodeKind = keyof NodeConfigMap;
+
+export type FlowEdge = { id: string; source: string; target: string };
+export type ConnectionDraft = {
+  source: string;
+  target: string | null;
+  point: { x: number; y: number };
+};
