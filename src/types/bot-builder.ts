@@ -24,9 +24,21 @@ export type GuardrailConfig = {
   inputText: string;
 };
 
+export type AgentToolId = 'knowledge-retrieval' | 'http-request';
+
+export type AgentConfig = {
+  instructions: string;
+  modelId: string;
+  allowedTools: AgentToolId[];
+  maxSteps: number | null;
+  memoryMode: 'none' | 'conversation';
+  errorHandling: 'stop' | 'continue';
+  approvalMode: 'write' | 'always' | 'never';
+};
+
 export type NodeConfigMap = {
   llm: LlmConfig;
-  agent: null;
+  agent: AgentConfig;
   'input-guardrail': GuardrailConfig;
 };
 

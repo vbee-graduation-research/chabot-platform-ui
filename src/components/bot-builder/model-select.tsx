@@ -4,17 +4,24 @@ import { Combobox } from '@base-ui/react/combobox';
 import Image from 'next/image';
 import { useId, useRef } from 'react';
 import type { ModelOption } from '@/types/llm-model';
+import {
+  selectIndicatorClassName,
+  selectOptionClassName,
+  selectPopupClassName,
+} from './select-menu';
 
 type ModelSelectProps = {
   value: string;
   options: readonly ModelOption[];
   onChange: (value: string) => void;
+  hint?: string;
 };
 
 export default function ModelSelect({
   value,
   options,
   onChange,
+  hint = 'Danh sách mẫu theo thiết kế; chưa kết nối nhà cung cấp.',
 }: ModelSelectProps) {
   const id = useId();
   const container = useRef<HTMLDivElement>(null);
@@ -44,7 +51,7 @@ export default function ModelSelect({
         </Combobox.Label>
         <Combobox.Trigger
           aria-describedby={`${id}-hint`}
-          className="flex h-9 w-full cursor-pointer items-center justify-between gap-cp-3 rounded-cp-sm border border-cp-border-strong bg-cp-surface px-cp-3 text-body-m text-cp-text"
+          className="group flex h-9 w-full cursor-pointer items-center justify-between gap-cp-3 rounded-cp-sm border border-cp-border-strong bg-cp-surface px-cp-3 text-body-m text-cp-text transition-colors hover:border-cp-accent data-popup-open:border-cp-accent"
         >
           <span className="truncate">
             <Combobox.Value>
@@ -58,10 +65,11 @@ export default function ModelSelect({
             width={16}
             height={16}
             alt=""
+            className="shrink-0 transition-transform group-data-popup-open:rotate-180"
           />
         </Combobox.Trigger>
         <p id={`${id}-hint`} className="text-body-s text-cp-subtle">
-          Danh sách mẫu theo thiết kế; chưa kết nối nhà cung cấp.
+          {hint}
         </p>
         <Combobox.Portal container={container}>
           <Combobox.Positioner
@@ -71,7 +79,7 @@ export default function ModelSelect({
           >
             <Combobox.Popup
               aria-label="Chọn mô hình AI"
-              className="max-h-[min(422px,var(--available-height))] space-y-[6px] overflow-y-auto rounded-[12px] border border-cp-border-strong bg-cp-surface p-[10px] shadow-[0_8px_28px_#1e164e1f]"
+              className={`${selectPopupClassName} space-y-cp-2`}
             >
               <Combobox.Input
                 aria-label="Tìm model"
@@ -96,7 +104,7 @@ export default function ModelSelect({
                           key={option.id}
                           value={option}
                           disabled={option.disabled}
-                          className="flex min-h-[54px] w-full cursor-pointer items-center gap-cp-2 rounded-cp-sm border border-transparent px-cp-3 py-cp-1 text-left data-disabled:cursor-not-allowed data-disabled:text-cp-muted data-highlighted:bg-cp-surface-alt data-selected:border-cp-border data-selected:bg-cp-surface-alt"
+                          className={selectOptionClassName}
                         >
                           <span className="min-w-0 flex-1">
                             <span className="block text-label-m">
@@ -108,7 +116,11 @@ export default function ModelSelect({
                                 : option.description}
                             </span>
                           </span>
-                          <Combobox.ItemIndicator>✓</Combobox.ItemIndicator>
+                          <Combobox.ItemIndicator
+                            className={selectIndicatorClassName}
+                          >
+                            ✓
+                          </Combobox.ItemIndicator>
                         </Combobox.Item>
                       )}
                     </Combobox.Collection>
