@@ -10,6 +10,7 @@ type CanvasNodeProps = {
   y: number;
   label: string;
   selected: boolean;
+  hasInput?: boolean;
   movement: ReturnType<typeof useNodeMovement>;
   connections: ReturnType<typeof useNodeConnections>;
   onSelect?: (id: string, trigger: HTMLDivElement) => void;
@@ -23,15 +24,18 @@ export default function CanvasNode({
   y,
   label,
   selected,
+  hasInput = true,
   movement,
   connections,
   onSelect,
   children,
 }: CanvasNodeProps) {
   const gesture = useRef({ x: 0, y: 0, moved: false });
+  const canReceiveConnection = hasInput && Boolean(connections.draft);
   function activate(trigger: HTMLDivElement) {
-    if (connections.draft) connections.connectTo(id);
-    else onSelect?.(id, trigger);
+    if (connections.draft) {
+      if (hasInput) connections.connectTo(id);
+    } else onSelect?.(id, trigger);
   }
 
   return (
@@ -44,10 +48,10 @@ export default function CanvasNode({
       style={{ left: x, top: y }}
     >
       <div
-        role={onSelect || connections.draft ? 'button' : 'group'}
-        tabIndex={onSelect || connections.draft ? 0 : undefined}
+        role={onSelect || canReceiveConnection ? 'button' : 'group'}
+        tabIndex={onSelect || canReceiveConnection ? 0 : undefined}
         aria-label={
-          connections.draft
+          canReceiveConnection
             ? `Nối đến: ${name.trim() || 'Chưa đặt tên'}`
             : label
         }
@@ -97,7 +101,7 @@ export default function CanvasNode({
         }}
         onKeyDown={(event) => {
           if (
-            (!onSelect && !connections.draft) ||
+            (!onSelect && !canReceiveConnection) ||
             (event.key !== 'Enter' && event.key !== ' ')
           )
             return;
@@ -108,7 +112,12 @@ export default function CanvasNode({
       >
         {children}
       </div>
-      <NodePorts id={id} name={name} connections={connections} />
+      <NodePorts
+        id={id}
+        name={name}
+        hasInput={hasInput}
+        connections={connections}
+      />
     </div>
   );
 }

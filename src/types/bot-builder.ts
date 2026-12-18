@@ -44,6 +44,7 @@ export type AgentConfig = {
 };
 
 export type NodeConfigMap = {
+  start: null;
   llm: LlmConfig;
   agent: AgentConfig;
   'input-guardrail': GuardrailConfig;

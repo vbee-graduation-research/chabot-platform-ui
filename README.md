@@ -49,6 +49,7 @@ Giữ Ctrl/⌘ khi cuộn để zoom tại con trỏ; nút +/− zoom tại tâm
 Nút **Đặt lại** trả về vị trí ban đầu và mức zoom 100%.
 Tab vào canvas để dùng phím mũi tên (giữ Shift để đi nhanh), +/− để zoom, 0 để đặt lại.
 Kéo mục **LLM** hoặc **AI Agent** từ thư viện bằng chuột, thả vào canvas để tạo node tại vị trí thả.
+Mục **Bắt đầu** cũng hỗ trợ kéo thả; node này chỉ có cổng ra để bắt đầu luồng. Phần cấu hình sẽ được bổ sung riêng.
 Có thể thả nhiều lần; số bước tăng theo số node. Tọa độ thả tính theo pan/zoom hiện tại.
 LLM mới hiển thị **Chưa cấu hình**. Node chỉ nằm trong bộ nhớ, tải lại trang sẽ xóa.
 Kéo thẻ đã tạo để di chuyển riêng node; tọa độ di chuyển tính theo mức zoom.

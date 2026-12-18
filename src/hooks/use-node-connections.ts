@@ -26,6 +26,7 @@ export function useNodeConnections(
     if (!surface || !hit || !surface.contains(hit)) return null;
     const node = hit.closest<HTMLElement>('[data-canvas-node]');
     if (node) {
+      if (!node.querySelector('[data-node-port="input"]')) return null;
       const target = node.dataset.nodeId;
       return target && canConnect(edges, source, target) ? target : null;
     }
@@ -35,6 +36,7 @@ export function useNodeConnections(
     for (const candidate of surface.querySelectorAll<HTMLElement>(
       '[data-canvas-node]',
     )) {
+      if (!candidate.querySelector('[data-node-port="input"]')) continue;
       const id = candidate.dataset.nodeId;
       if (!id || !canConnect(edges, source, id)) continue;
       const rect = candidate.getBoundingClientRect();
