@@ -4,11 +4,20 @@ import type { useNodeConnections } from '@/hooks/use-node-connections';
 type NodePortsProps = {
   id: string;
   name: string;
+  hasInput?: boolean;
   connections: ReturnType<typeof useNodeConnections>;
 };
 
-export default function NodePorts({ id, name, connections }: NodePortsProps) {
-  return (['input', 'output'] as const).map((port) => (
+export default function NodePorts({
+  id,
+  name,
+  hasInput = true,
+  connections,
+}: NodePortsProps) {
+  const ports = hasInput
+    ? (['input', 'output'] as const)
+    : (['output'] as const);
+  return ports.map((port) => (
     <button
       key={port}
       type="button"

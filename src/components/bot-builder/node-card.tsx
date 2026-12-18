@@ -6,6 +6,7 @@ type NodeCardProps = {
   iconClassName: string;
   title: string;
   summary: string;
+  hasInput?: boolean;
 };
 
 export default function NodeCard({
@@ -14,6 +15,7 @@ export default function NodeCard({
   iconClassName,
   title,
   summary,
+  hasInput = true,
 }: NodeCardProps) {
   return (
     <article
@@ -46,11 +48,13 @@ export default function NodeCard({
           {summary}
         </p>
       </div>
-      <span
-        aria-hidden="true"
-        data-port-visual
-        className="absolute top-1/2 -left-[7px] size-3.5 -translate-y-1/2 rounded-full border-2 border-cp-border-strong bg-cp-surface"
-      />
+      {hasInput && (
+        <span
+          aria-hidden="true"
+          data-port-visual
+          className="absolute top-1/2 -left-[7px] size-3.5 -translate-y-1/2 rounded-full border-2 border-cp-border-strong bg-cp-surface"
+        />
+      )}
       <Image
         src="/icons/bot-builder/node-output.svg"
         data-port-visual

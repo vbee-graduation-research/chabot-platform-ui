@@ -6,6 +6,7 @@ import LlmNode from './llm/llm-node';
 import LlmNodeConfig from './llm/llm-node-config';
 import AgentNode from './agent/agent-node';
 import AgentNodeConfig from './agent/agent-node-config';
+import StartNode from './start/start-node';
 
 type NodeDefinition<K extends NodeKind> = {
   label: string;
@@ -13,6 +14,7 @@ type NodeDefinition<K extends NodeKind> = {
   typeIcon: string;
   defaultName: string;
   defaultConfig: NodeConfigMap[K];
+  hasInput?: boolean;
   renderNode: (title: string) => ReactNode;
   renderConfig?: (
     config: NodeConfigMap[K],
@@ -22,6 +24,15 @@ type NodeDefinition<K extends NodeKind> = {
 
 // Single place to register a node kind: add its config type, then an entry here.
 export const NODE_REGISTRY: { [K in NodeKind]: NodeDefinition<K> } = {
+  start: {
+    label: 'Bắt đầu',
+    typeLabel: 'Bắt đầu',
+    typeIcon: '/icons/bot-builder/start-chat.svg',
+    defaultName: 'Bắt đầu hội thoại',
+    defaultConfig: null,
+    hasInput: false,
+    renderNode: (title) => <StartNode title={title} />,
+  },
   llm: {
     label: 'LLM',
     typeLabel: 'LLM',
