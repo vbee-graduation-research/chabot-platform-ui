@@ -4,6 +4,7 @@ import type {
 } from '@/types/bot-builder';
 import ConfigSelect, { type ConfigSelectOption } from '../config-select';
 import ConfigTextField from '../config-text-field';
+import GuardrailRulesField from './guardrail-rules-field';
 
 const VIOLATION_ACTIONS: readonly ConfigSelectOption<GuardrailViolationAction>[] =
   [
@@ -37,6 +38,10 @@ export default function GuardrailNodeConfig({
         value={config.inputText}
         onChange={(inputText) => onChange({ inputText })}
         required
+      />
+      <GuardrailRulesField
+        rules={config.rules}
+        onChange={(rules) => onChange({ rules })}
       />
     </>
   );

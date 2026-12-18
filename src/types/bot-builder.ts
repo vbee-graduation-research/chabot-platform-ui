@@ -19,9 +19,16 @@ export type LlmConfig = {
 
 export type GuardrailViolationAction = 'block' | 'redact' | 'warn';
 
+export type GuardrailRule = {
+  id: string;
+  label: string;
+  enabled: boolean;
+};
+
 export type GuardrailConfig = {
   onViolation: GuardrailViolationAction;
   inputText: string;
+  rules: GuardrailRule[];
 };
 
 export type AgentToolId = 'knowledge-retrieval' | 'http-request';
