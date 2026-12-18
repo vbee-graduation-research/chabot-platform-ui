@@ -77,7 +77,7 @@ export default function FlowCanvas() {
       kind,
       name: defaultName,
       ...position,
-      config: defaultConfig,
+      config: structuredClone(defaultConfig),
     };
     setNodes((current) => [...current, node]);
   }

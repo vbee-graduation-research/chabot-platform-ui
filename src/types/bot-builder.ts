@@ -43,8 +43,15 @@ export type AgentConfig = {
   approvalMode: 'write' | 'always' | 'never';
 };
 
+export type StartInput = { id: string; name: string; required: boolean };
+
+export type StartConfig = {
+  inputs: StartInput[];
+  historyLimit: number;
+};
+
 export type NodeConfigMap = {
-  start: null;
+  start: StartConfig;
   llm: LlmConfig;
   agent: AgentConfig;
   'input-guardrail': GuardrailConfig;
