@@ -19,6 +19,7 @@ export type LlmConfig = {
 
 export type NodeConfigMap = {
   llm: LlmConfig;
+  agent: null;
 };
 
 export type NodeKind = keyof NodeConfigMap;

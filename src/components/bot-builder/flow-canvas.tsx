@@ -17,6 +17,7 @@ export default function FlowCanvas() {
   const [nodes, setNodes] = useState<FlowNode[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectedNode = nodes.find((node) => node.id === selectedId);
+  const selectedDefinition = selectedNode && NODE_REGISTRY[selectedNode.kind];
   const selectedTrigger = useRef<HTMLDivElement | null>(null);
   const {
     surfaceRef,
@@ -51,7 +52,7 @@ export default function FlowCanvas() {
   ) {
     setNodes((current) =>
       current.map((node) =>
-        node.id === id
+        node.id === id && node.config !== null
           ? { ...node, config: { ...node.config, ...patch } }
           : node,
       ),
@@ -126,13 +127,17 @@ export default function FlowCanvas() {
             <CanvasNode
               key={node.id}
               {...node}
-              label={`Mở cấu hình ${NODE_REGISTRY[node.kind].label}: ${node.name.trim() || 'Chưa đặt tên'}`}
+              label={`${NODE_REGISTRY[node.kind].renderConfig ? 'Mở cấu hình ' : ''}${NODE_REGISTRY[node.kind].label}: ${node.name.trim() || 'Chưa đặt tên'}`}
               selected={selectedId === node.id}
               movement={movement}
-              onSelect={(id, trigger) => {
-                selectedTrigger.current = trigger;
-                setSelectedId(id);
-              }}
+              onSelect={
+                NODE_REGISTRY[node.kind].renderConfig
+                  ? (id, trigger) => {
+                      selectedTrigger.current = trigger;
+                      setSelectedId(id);
+                    }
+                  : undefined
+              }
             >
               {NODE_REGISTRY[node.kind].renderNode(
                 node.name.trim() || 'Chưa đặt tên',
@@ -194,12 +199,12 @@ export default function FlowCanvas() {
           canvas: phím mũi tên để di chuyển, +/− để zoom, 0 để đặt lại.
         </p>
       </div>
-      {selectedNode && (
+      {selectedNode && selectedDefinition?.renderConfig && (
         <NodeConfigPanel
           key={selectedNode.id}
           name={selectedNode.name}
-          typeLabel={NODE_REGISTRY[selectedNode.kind].typeLabel}
-          typeIcon={NODE_REGISTRY[selectedNode.kind].typeIcon}
+          typeLabel={selectedDefinition.typeLabel}
+          typeIcon={selectedDefinition.typeIcon}
           onNameChange={(name) =>
             setNodes((current) =>
               current.map((node) =>
