@@ -1,10 +1,9 @@
 'use client';
 
 import { Collapsible } from '@base-ui/react/collapsible';
-import { Field } from '@base-ui/react/field';
-import Image from 'next/image';
 import type { LlmConfig } from '@/types/bot-builder';
 import ConfigNumberField from '../config-number-field';
+import ConfigSelectField from '../config-select-field';
 
 type LlmAdvancedConfigProps = {
   config: LlmConfig;
@@ -52,34 +51,16 @@ export default function LlmAdvancedConfig({
           value={config.maxTokens}
           onChange={(maxTokens) => onChange({ maxTokens })}
         />
-        <Field.Root className="flex flex-col gap-cp-2">
-          <Field.Label className="text-label-m">Định dạng đầu ra</Field.Label>
-          <div className="relative min-w-0">
-            <Field.Control
-              render={<select />}
-              value={config.outputFormat}
-              onChange={(event) =>
-                onChange({
-                  outputFormat: event.target.value as 'text' | 'json',
-                })
-              }
-              className="h-9 w-full appearance-none rounded-cp-sm border border-cp-border-strong bg-cp-surface pr-10 pl-cp-3 text-body-m text-cp-text"
-            >
-              <option value="text">Văn bản</option>
-              <option value="json">JSON</option>
-            </Field.Control>
-            <Image
-              src="/icons/bot-builder/select-chevron.svg"
-              width={16}
-              height={16}
-              alt=""
-              className="pointer-events-none absolute top-[10px] right-cp-3"
-            />
-          </div>
-          <Field.Description className="text-body-s text-cp-subtle">
-            Có thể chọn JSON.
-          </Field.Description>
-        </Field.Root>
+        <ConfigSelectField<LlmConfig['outputFormat']>
+          label="Định dạng đầu ra"
+          hint="Có thể chọn JSON."
+          value={config.outputFormat}
+          options={[
+            { value: 'text', label: 'Văn bản' },
+            { value: 'json', label: 'JSON' },
+          ]}
+          onChange={(outputFormat) => onChange({ outputFormat })}
+        />
       </Collapsible.Panel>
     </Collapsible.Root>
   );
