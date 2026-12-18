@@ -18,6 +18,7 @@ Alias `@/*` trỏ đến `src/*`. TypeScript bật chế độ `strict`.
 
 - `src/app/`: routing, metadata, page/layout và các file đặc biệt của Next.js.
 - `src/components/`: giao diện, nhóm theo màn hình như `bot-builder/`, style bằng Tailwind.
+- `src/components/bot-builder/llm/`: component riêng của LLM; canvas, panel và các ô nhập dùng chung ở thư mục `bot-builder/`.
 - `src/hooks/`: các React hook, ví dụ `use-canvas-viewport.ts`.
 - `src/utils/`: hàm xử lý thuần, ví dụ `canvas-viewport.ts`.
 - `src/styles/`: tokens và theme dùng chung.

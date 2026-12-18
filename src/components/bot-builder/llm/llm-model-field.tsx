@@ -1,7 +1,7 @@
 'use client';
 
 import { LLM_MODEL_OPTIONS } from '@/utils/llm-models';
-import ModelSelect from './model-select';
+import ModelSelect from '../model-select';
 
 type LlmModelFieldProps = {
   value: string;
