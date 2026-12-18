@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import type { LlmConfig } from '@/types/bot-builder';
 import LlmPromptField from './llm-prompt-field';
+import LlmModelField from './llm-model-field';
 
 type LlmNodeConfigProps = {
   config: LlmConfig;
@@ -23,6 +24,10 @@ export default function LlmNodeConfig({
         />
         LLM
       </span>
+      <LlmModelField
+        value={config.modelId}
+        onChange={(modelId) => onChange({ modelId })}
+      />
       <LlmPromptField
         value={config.systemPrompt}
         onChange={(systemPrompt) => onChange({ systemPrompt })}

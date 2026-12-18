@@ -67,7 +67,7 @@ export default function FlowCanvas() {
     const node: FlowNode<LlmConfig> = {
       id: crypto.randomUUID(),
       ...position,
-      config: { systemPrompt: '' },
+      config: { systemPrompt: '', modelId: '' },
     };
     setNodes((current) => [...current, node]);
   }
