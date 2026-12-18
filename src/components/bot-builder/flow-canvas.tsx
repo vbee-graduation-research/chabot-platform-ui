@@ -4,6 +4,7 @@ import { useState, type DragEvent } from 'react';
 import { MAX_ZOOM, MIN_ZOOM, screenToCanvas } from '@/utils/canvas-viewport';
 import { NODE_DRAG_TYPE } from '@/utils/node-drag';
 import { useCanvasViewport } from '@/hooks/use-canvas-viewport';
+import { useNodeMovement } from '@/hooks/use-node-movement';
 import LlmNode from './llm-node';
 
 const zoomControlClassName =
@@ -24,6 +25,19 @@ export default function FlowCanvas() {
     stopPan,
     handleKeyDown,
   } = useCanvasViewport();
+
+  const { startMove, move, stopMove } = useNodeMovement(
+    viewport.zoom,
+    (id, delta) => {
+      setNodes((current) =>
+        current.map((node) =>
+          node.id === id
+            ? { ...node, x: node.x + delta.x, y: node.y + delta.y }
+            : node,
+        ),
+      );
+    },
+  );
 
   function handleDrop(event: DragEvent<HTMLDivElement>) {
     if (event.dataTransfer.getData(NODE_DRAG_TYPE) !== 'llm') return;
@@ -76,8 +90,14 @@ export default function FlowCanvas() {
           {nodes.map((node) => (
             <div
               key={node.id}
-              className="absolute"
+              className="pointer-events-auto absolute cursor-grab touch-none select-none active:cursor-grabbing"
               style={{ left: node.x, top: node.y }}
+              onPointerDown={(event) => startMove(event, node.id)}
+              onPointerMove={move}
+              onPointerUp={stopMove}
+              onPointerCancel={stopMove}
+              onLostPointerCapture={stopMove}
+              onDragStart={(event) => event.preventDefault()}
             >
               <LlmNode />
             </div>
