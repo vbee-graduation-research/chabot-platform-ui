@@ -52,8 +52,9 @@ Kéo mục **LLM** hoặc **AI Agent** từ thư viện bằng chuột, thả v�
 Có thể thả nhiều lần; số bước tăng theo số node. Tọa độ thả tính theo pan/zoom hiện tại.
 LLM mới hiển thị **Chưa cấu hình**. Node chỉ nằm trong bộ nhớ, tải lại trang sẽ xóa.
 Kéo thẻ đã tạo để di chuyển riêng node; tọa độ di chuyển tính theo mức zoom.
-Agent dùng chung cơ chế kéo và di chuyển với LLM; hình kéo là chính thẻ Agent. Panel Agent sẽ được bổ sung ở commit sau.
-Bấm node LLM (hoặc Tab đến node rồi Enter/Space) để mở khung cấu hình bên phải.
+Agent dùng chung cơ chế kéo và di chuyển với LLM; hình kéo là chính thẻ Agent.
+Bấm node LLM hoặc Agent (hoặc Tab đến node rồi Enter/Space) để mở khung cấu hình bên phải.
+Panel Agent hiện hỗ trợ đổi tên bước qua panel chung; các trường riêng của Agent sẽ được bổ sung ở commit sau.
 Đóng bằng nút × hoặc Escape sẽ trả focus về node. Bấm ngoài panel để đóng;
 bấm node khác để chuyển cấu hình. Kéo node không mở panel.
 `CanvasNode` dùng chung tương tác chọn/kéo; `NodeConfigPanel` nhận nội dung qua `children`

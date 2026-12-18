@@ -45,6 +45,7 @@ export const NODE_REGISTRY: { [K in NodeKind]: NodeDefinition<K> } = {
     defaultName: 'Hỗ trợ khách hàng',
     defaultConfig: null,
     renderNode: (title) => <AgentNode title={title} />,
+    renderConfig: () => null,
   },
 };
 
