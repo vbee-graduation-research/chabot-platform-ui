@@ -8,6 +8,7 @@ const nodeGroups = [
     name: 'AI & Tri thức',
     nodes: ['LLM', 'AI Agent', 'RAG Retrieval', 'Memory'],
   },
+  { name: 'Tích hợp', nodes: ['HTTP Request'] },
   {
     name: 'Xử lý & Kiểm duyệt',
     nodes: [
