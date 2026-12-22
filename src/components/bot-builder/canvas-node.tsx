@@ -11,6 +11,7 @@ type CanvasNodeProps = {
   label: string;
   selected: boolean;
   hasInput?: boolean;
+  hasOutput?: boolean;
   movement: ReturnType<typeof useNodeMovement>;
   connections: ReturnType<typeof useNodeConnections>;
   onSelect?: (id: string, trigger: HTMLDivElement) => void;
@@ -25,6 +26,7 @@ export default function CanvasNode({
   label,
   selected,
   hasInput = true,
+  hasOutput = true,
   movement,
   connections,
   onSelect,
@@ -116,6 +118,7 @@ export default function CanvasNode({
         id={id}
         name={name}
         hasInput={hasInput}
+        hasOutput={hasOutput}
         connections={connections}
       />
     </div>

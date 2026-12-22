@@ -50,8 +50,16 @@ export type StartConfig = {
   historyLimit: number;
 };
 
+export type EndConfig = {
+  responseContent: string;
+  streaming: boolean;
+  showCitations: boolean;
+  fallbackMessage: string;
+};
+
 export type NodeConfigMap = {
   start: StartConfig;
+  end: EndConfig;
   llm: LlmConfig;
   agent: AgentConfig;
   'input-guardrail': GuardrailConfig;
