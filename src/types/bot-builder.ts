@@ -1,3 +1,9 @@
+import type { NodeConfiguration } from './node-configuration';
+
+export type ConfigurableNodeConfig = NodeConfiguration & {
+  configured?: boolean;
+};
+
 export type FlowNode<K extends NodeKind = NodeKind> = {
   id: string;
   kind: K;
@@ -63,6 +69,9 @@ export type NodeConfigMap = {
   llm: LlmConfig;
   agent: AgentConfig;
   'input-guardrail': GuardrailConfig;
+  'human-approval': ConfigurableNodeConfig;
+  memory: ConfigurableNodeConfig;
+  'data-transform': ConfigurableNodeConfig;
 };
 
 export type NodeKind = keyof NodeConfigMap;

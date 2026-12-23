@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import type { FlowNode, NodeConfigMap, NodeKind } from '@/types/bot-builder';
 import GuardrailNode from './guardrail/guardrail-node';
 import GuardrailNodeConfig from './guardrail/guardrail-node-config';
@@ -11,24 +12,51 @@ import StartNodeConfig from './start/start-node-config';
 import EndNode from './end/end-node';
 import EndNodeConfig from './end/end-node-config';
 import { START_MESSAGE_INPUT } from '@/utils/start-config';
+import { createNodeConfiguration } from '@/utils/node-configuration';
+import type { NodeType } from '@/types/node-configuration';
+import NodeCard from './node-card';
+import { nodeDefinitions } from './node-configuration/node-definitions';
 
 type NodeDefinition<K extends NodeKind> = {
   label: string;
   typeLabel: string;
-  typeIcon: string;
+  typeIcon: string | LucideIcon;
   defaultName: string;
   defaultConfig: NodeConfigMap[K];
   hasInput?: boolean;
   hasOutput?: boolean;
-  renderNode: (title: string) => ReactNode;
+  renderNode: (title: string, config?: NodeConfigMap[K]) => ReactNode;
   renderConfig?: (
     config: NodeConfigMap[K],
     onChange: (patch: Partial<NodeConfigMap[K]>) => void,
   ) => ReactNode;
 };
 
+function configurableNode<K extends NodeType>(kind: K): NodeDefinition<K> {
+  const definition = nodeDefinitions[kind];
+  return {
+    label: definition.title,
+    typeLabel: definition.label,
+    typeIcon: definition.icon,
+    defaultName: definition.label,
+    defaultConfig: createNodeConfiguration(kind, definition),
+    renderNode: (title, config) => (
+      <NodeCard
+        typeLabel={definition.title}
+        icon={definition.icon}
+        iconClassName="bg-cp-accent-soft text-cp-accent"
+        title={title}
+        summary={config?.configured ? 'Đã cấu hình' : 'Chưa cấu hình'}
+      />
+    ),
+  };
+}
+
 // Single place to register a node kind: add its config type, then an entry here.
 export const NODE_REGISTRY: { [K in NodeKind]: NodeDefinition<K> } = {
+  'human-approval': configurableNode('human-approval'),
+  memory: configurableNode('memory'),
+  'data-transform': configurableNode('data-transform'),
   start: {
     label: 'Bắt đầu',
     typeLabel: 'Bắt đầu',
@@ -135,4 +163,9 @@ export function renderNodeConfig<K extends NodeKind>(
 ): ReactNode {
   const definition: NodeDefinition<K> = NODE_REGISTRY[node.kind];
   return definition.renderConfig?.(node.config, onChange) ?? null;
+}
+
+export function renderNodeCard<K extends NodeKind>(node: FlowNode<K>) {
+  const definition: NodeDefinition<K> = NODE_REGISTRY[node.kind];
+  return definition.renderNode(node.name.trim() || 'Chưa đặt tên', node.config);
 }

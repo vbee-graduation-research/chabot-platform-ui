@@ -10,7 +10,12 @@ import { useNodeConnections } from '@/hooks/use-node-connections';
 import ConnectionLayer from './connection-layer';
 import CanvasNode from './canvas-node';
 import NodeConfigPanel from './node-config-panel';
-import { NODE_REGISTRY, isNodeKind, renderNodeConfig } from './node-registry';
+import {
+  NODE_REGISTRY,
+  isNodeKind,
+  renderNodeConfig,
+  renderNodeCard,
+} from './node-registry';
 
 const zoomControlClassName =
   'size-[var(--cp-control-height)] cursor-pointer rounded-cp-sm enabled:hover:bg-cp-surface-alt disabled:cursor-not-allowed disabled:text-cp-subtle disabled:opacity-50';
@@ -157,9 +162,7 @@ export default function FlowCanvas() {
                   : undefined
               }
             >
-              {NODE_REGISTRY[node.kind].renderNode(
-                node.name.trim() || 'Chưa đặt tên',
-              )}
+              {renderNodeCard(node)}
             </CanvasNode>
           ))}
         </div>
