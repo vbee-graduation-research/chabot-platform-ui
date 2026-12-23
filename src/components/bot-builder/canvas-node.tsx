@@ -14,6 +14,7 @@ type CanvasNodeProps = {
   hasOutput?: boolean;
   movement: ReturnType<typeof useNodeMovement>;
   connections: ReturnType<typeof useNodeConnections>;
+  portTypes?: React.ComponentProps<typeof NodePorts>['portTypes'];
   onSelect?: (id: string, trigger: HTMLDivElement) => void;
   children: ReactNode;
 };
@@ -29,6 +30,7 @@ export default function CanvasNode({
   hasOutput = true,
   movement,
   connections,
+  portTypes,
   onSelect,
   children,
 }: CanvasNodeProps) {
@@ -120,6 +122,7 @@ export default function CanvasNode({
         hasInput={hasInput}
         hasOutput={hasOutput}
         connections={connections}
+        portTypes={portTypes}
       />
     </div>
   );

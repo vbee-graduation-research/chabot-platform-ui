@@ -1,14 +1,24 @@
 import { useRef, useState, type PointerEvent, type RefObject } from 'react';
-import type { ConnectionDraft, FlowEdge } from '@/types/bot-builder';
+import type {
+  ConnectionDraft,
+  FlowDataType,
+  FlowEdge,
+} from '@/types/bot-builder';
 import { screenToCanvas, type Viewport } from '@/utils/canvas-viewport';
 import { canConnect } from '@/utils/node-connections';
 
 export function useNodeConnections(
   surfaceRef: RefObject<HTMLDivElement | null>,
   viewport: Viewport,
+  validateConnection?: (
+    edges: FlowEdge[],
+    source: string,
+    target: string,
+  ) => { dataType?: FlowDataType; error?: string },
 ) {
   const [edges, setEdges] = useState<FlowEdge[]>([]);
   const [draft, setDraft] = useState<ConnectionDraft | null>(null);
+  const [message, setMessage] = useState('');
   const drag = useRef<{
     source: string;
     pointerId: number;
@@ -53,9 +63,14 @@ export function useNodeConnections(
   }
 
   function connect(source: string, target: string) {
+    if (!canConnect(edges, source, target)) return;
+    const result = validateConnection?.(edges, source, target);
+    setMessage(result?.error ?? '');
+    if (result?.error) return;
+    const dataType = result?.dataType;
     setEdges((current) =>
       canConnect(current, source, target)
-        ? [...current, { id: crypto.randomUUID(), source, target }]
+        ? [...current, { id: crypto.randomUUID(), source, target, dataType }]
         : current,
     );
   }
@@ -84,6 +99,7 @@ export function useNodeConnections(
       return;
     event.preventDefault();
     event.stopPropagation();
+    setMessage('');
     event.currentTarget.focus({ preventScroll: true });
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = {
@@ -120,6 +136,7 @@ export function useNodeConnections(
 
   function startFromKeyboard(id: string, element: HTMLButtonElement) {
     if (drag.current || !surfaceRef.current) return;
+    setMessage('');
     const rect = element.getBoundingClientRect();
     setDraft({
       source: id,
@@ -138,6 +155,7 @@ export function useNodeConnections(
   return {
     edges,
     draft,
+    message,
     removeNodeEdges,
     start,
     move,

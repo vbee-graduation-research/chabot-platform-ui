@@ -7,6 +7,7 @@ import { NODE_DRAG_TYPE } from '@/utils/node-drag';
 import { useCanvasViewport } from '@/hooks/use-canvas-viewport';
 import { useNodeMovement } from '@/hooks/use-node-movement';
 import { useNodeConnections } from '@/hooks/use-node-connections';
+import { getPortTypes, validateTypedConnection } from '@/utils/flow-graph';
 import { outputPosition } from '@/utils/node-connections';
 import { isNodeType } from './node-configuration/node-definitions';
 import ConnectionLayer from './connection-layer';
@@ -40,8 +41,20 @@ export default function FlowCanvas() {
     handleKeyDown,
     revealNode,
   } = useCanvasViewport();
-  const connections = useNodeConnections(surfaceRef, viewport);
-
+  const connections = useNodeConnections(
+    surfaceRef,
+    viewport,
+    (edges, sourceId, targetId) => {
+      const source = nodes.find((node) => node.id === sourceId);
+      const target = nodes.find((node) => node.id === targetId);
+      return source &&
+        target &&
+        isNodeType(source.kind) &&
+        isNodeType(target.kind)
+        ? validateTypedConnection(source, target, edges)
+        : {};
+    },
+  );
   function constrain(position: { x: number; y: number }) {
     const surface = surfaceRef.current;
     if (!surface) return position;
@@ -195,6 +208,11 @@ export default function FlowCanvas() {
               hasOutput={NODE_REGISTRY[node.kind].hasOutput}
               movement={movement}
               connections={connections}
+              portTypes={
+                isNodeType(node.kind)
+                  ? getPortTypes(node, connections.edges)
+                  : undefined
+              }
               onSelect={
                 NODE_REGISTRY[node.kind].renderConfig
                   ? (id, trigger) => {
@@ -217,6 +235,14 @@ export default function FlowCanvas() {
           {nodes.length} bước · {connections.edges.length} kết nối
         </span>
       </div>
+      {connections.message && (
+        <p
+          role="status"
+          className="pointer-events-none relative w-fit rounded-cp-sm border border-cp-critical bg-cp-critical-soft px-cp-3 py-cp-2 text-body-s text-cp-critical"
+        >
+          {connections.message}
+        </p>
+      )}
       <div className="pointer-events-none relative mt-auto flex flex-wrap items-end justify-between gap-cp-3">
         <div
           role="group"
