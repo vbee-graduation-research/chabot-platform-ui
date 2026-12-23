@@ -1,5 +1,8 @@
 'use client';
 
+import { useState } from 'react';
+import { Plus } from 'lucide-react';
+import MappingDialog from './mapping-dialog';
 import CompactCheckbox from '@/components/ui/compact-checkbox';
 import type { MappingField } from '@/types/node-configuration';
 
@@ -12,6 +15,7 @@ export default function MappingList({
   onChange: (mappings: MappingField[]) => void;
   error?: string;
 }) {
+  const [editing, setEditing] = useState(false);
   return (
     <section
       className="flex min-w-0 flex-col gap-cp-2"
@@ -19,6 +23,14 @@ export default function MappingList({
     >
       <div className="flex h-9 items-center justify-between gap-cp-2">
         <h3 className="text-label-m">Danh sách trường ánh xạ *</h3>
+        <button
+          type="button"
+          aria-label="Thêm trường ánh xạ"
+          onClick={() => setEditing(true)}
+          className="flex size-9 cursor-pointer items-center justify-center rounded-cp-sm hover:bg-cp-surface-alt"
+        >
+          <Plus size={24} aria-hidden="true" />
+        </button>
       </div>
       {mappings.length === 0 && (
         <p
@@ -54,6 +66,16 @@ export default function MappingList({
       >
         {error || 'Bật hoặc tắt từng trường đích.'}
       </p>
+      {editing && (
+        <MappingDialog
+          existingTargets={mappings.map((item) => item.target)}
+          onSave={(item) => {
+            onChange([...mappings, item]);
+            setEditing(false);
+          }}
+          onClose={() => setEditing(false)}
+        />
+      )}
     </section>
   );
 }
