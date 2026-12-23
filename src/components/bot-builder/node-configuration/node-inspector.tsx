@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import { Check, X } from 'lucide-react';
 import Button from '@/components/ui/button';
-import FormField from '@/components/ui/form-field';
 import { useNodeConfiguration } from '@/hooks/use-node-configuration';
 import type { NodeConfiguration, NodeType } from '@/types/node-configuration';
+import { CoreParameterFields } from './node-parameter-fields';
+
 export default function NodeInspector({
   type,
   initial,
@@ -46,23 +47,7 @@ export default function NodeInspector({
           Nhập tên bước trước khi lưu.
         </p>
       )}
-      <div className="grid gap-cp-4">
-        {form.coreFields.map((field) => (
-          <FormField
-            key={field.key}
-            label={field.label}
-            value={form.configuration.values[field.key] ?? ''}
-            onChange={(value) => form.setValue(field.key, value)}
-            required={!!field.requiredError}
-            helper={field.helper}
-            error={form.errors[field.key]}
-            placeholder={field.placeholder}
-            options={field.options}
-            multiline={field.multiline}
-            numeric={!!field.numeric}
-          />
-        ))}
-      </div>
+      <CoreParameterFields form={form} />
       <div className="flex flex-wrap gap-cp-3">
         <Button variant="primary" icon={Check} onClick={save}>
           Lưu bước

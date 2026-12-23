@@ -2,6 +2,11 @@ import { useState } from 'react';
 import type { NodeConfiguration, NodeType } from '@/types/node-configuration';
 import { nodeDefinitions } from '@/components/bot-builder/node-configuration/node-definitions';
 import {
+  longTermCoreFields,
+  longTermOperations,
+  longTermOptionalFields,
+} from '@/components/bot-builder/node-configuration/memory-definition';
+import {
   createNodeConfiguration,
   getFieldError,
 } from '@/utils/node-configuration';
@@ -16,9 +21,20 @@ export function useNodeConfiguration(
   );
   const [validated, setValidated] = useState(false);
   const { values } = configuration;
-  const coreFields = definition.coreFields.filter(
-    (field) => field.key !== 'node_name',
-  );
+  const isLongTerm = type === 'memory' && values.memory_type === 'long_term';
+  const coreFields = (
+    isLongTerm
+      ? [
+          ...definition.coreFields.slice(0, 2),
+          {
+            ...definition.coreFields[2],
+            options: longTermOperations,
+            helper: 'Truy xuất ký ức liên quan đến câu truy vấn.',
+          },
+          ...longTermCoreFields,
+        ]
+      : definition.coreFields
+  ).filter((field) => field.key !== 'node_name');
   const errors = Object.fromEntries(
     [...coreFields].flatMap((field) => {
       const error = getFieldError(field, values[field.key] ?? '');
@@ -26,10 +42,32 @@ export function useNodeConfiguration(
     }),
   );
   function setValue(key: string, value: string) {
-    setConfiguration((current) => ({
-      ...current,
-      values: { ...current.values, [key]: value },
-    }));
+    setConfiguration((current) => {
+      const next = { ...current, values: { ...current.values, [key]: value } };
+      if (key === 'memory_type') {
+        const longTerm = value === 'long_term';
+        next.values.operation = longTerm ? 'retrieve' : 'read';
+        if (longTerm) {
+          for (const field of [
+            ...longTermCoreFields,
+            ...longTermOptionalFields,
+          ]) {
+            next.values[field.key] ??= field.initialValue;
+          }
+          if (
+            !Object.hasOwn(next.optional, 'max_memories') &&
+            !Object.hasOwn(next.optional, 'similarity_threshold')
+          ) {
+            next.optional = {
+              ...next.optional,
+              max_memories: true,
+              similarity_threshold: false,
+            };
+          }
+        }
+      }
+      return next;
+    });
   }
 
   function validate() {
