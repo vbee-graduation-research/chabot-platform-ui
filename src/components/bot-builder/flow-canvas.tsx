@@ -145,6 +145,7 @@ export default function FlowCanvas() {
               label={`${NODE_REGISTRY[node.kind].renderConfig ? 'Mở cấu hình ' : ''}${NODE_REGISTRY[node.kind].label}: ${node.name.trim() || 'Chưa đặt tên'}`}
               selected={selectedId === node.id}
               hasInput={NODE_REGISTRY[node.kind].hasInput}
+              hasOutput={NODE_REGISTRY[node.kind].hasOutput}
               movement={movement}
               connections={connections}
               onSelect={

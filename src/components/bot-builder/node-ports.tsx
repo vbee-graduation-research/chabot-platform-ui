@@ -5,6 +5,7 @@ type NodePortsProps = {
   id: string;
   name: string;
   hasInput?: boolean;
+  hasOutput?: boolean;
   connections: ReturnType<typeof useNodeConnections>;
 };
 
@@ -12,11 +13,13 @@ export default function NodePorts({
   id,
   name,
   hasInput = true,
+  hasOutput = true,
   connections,
 }: NodePortsProps) {
-  const ports = hasInput
-    ? (['input', 'output'] as const)
-    : (['output'] as const);
+  const ports = [
+    ...(hasInput ? (['input'] as const) : []),
+    ...(hasOutput ? (['output'] as const) : []),
+  ];
   return ports.map((port) => (
     <button
       key={port}

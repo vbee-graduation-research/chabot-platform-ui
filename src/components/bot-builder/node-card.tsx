@@ -7,6 +7,7 @@ type NodeCardProps = {
   title: string;
   summary: string;
   hasInput?: boolean;
+  hasOutput?: boolean;
 };
 
 export default function NodeCard({
@@ -16,6 +17,7 @@ export default function NodeCard({
   title,
   summary,
   hasInput = true,
+  hasOutput = true,
 }: NodeCardProps) {
   return (
     <article
@@ -55,15 +57,17 @@ export default function NodeCard({
           className="absolute top-1/2 -left-[7px] size-3.5 -translate-y-1/2 rounded-full border-2 border-cp-border-strong bg-cp-surface"
         />
       )}
-      <Image
-        src="/icons/bot-builder/node-output.svg"
-        data-port-visual
-        width={14}
-        height={14}
-        alt=""
-        loading="eager"
-        className="absolute top-1/2 -right-[7px] -translate-y-1/2"
-      />
+      {hasOutput && (
+        <Image
+          src="/icons/bot-builder/node-output.svg"
+          data-port-visual
+          width={14}
+          height={14}
+          alt=""
+          loading="eager"
+          className="absolute top-1/2 -right-[7px] -translate-y-1/2"
+        />
+      )}
     </article>
   );
 }

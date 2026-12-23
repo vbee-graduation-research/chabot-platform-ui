@@ -8,6 +8,8 @@ import AgentNode from './agent/agent-node';
 import AgentNodeConfig from './agent/agent-node-config';
 import StartNode from './start/start-node';
 import StartNodeConfig from './start/start-node-config';
+import EndNode from './end/end-node';
+import EndNodeConfig from './end/end-node-config';
 import { START_MESSAGE_INPUT } from '@/utils/start-config';
 
 type NodeDefinition<K extends NodeKind> = {
@@ -17,6 +19,7 @@ type NodeDefinition<K extends NodeKind> = {
   defaultName: string;
   defaultConfig: NodeConfigMap[K];
   hasInput?: boolean;
+  hasOutput?: boolean;
   renderNode: (title: string) => ReactNode;
   renderConfig?: (
     config: NodeConfigMap[K],
@@ -36,6 +39,24 @@ export const NODE_REGISTRY: { [K in NodeKind]: NodeDefinition<K> } = {
     renderNode: (title) => <StartNode title={title} />,
     renderConfig: (config, onChange) => (
       <StartNodeConfig config={config} onChange={onChange} />
+    ),
+  },
+  end: {
+    label: 'Kết thúc',
+    typeLabel: 'Kết thúc',
+    typeIcon: '/icons/bot-builder/end-chat.svg',
+    defaultName: 'Kết thúc hội thoại',
+    defaultConfig: {
+      responseContent: '',
+      streaming: false,
+      showCitations: false,
+      fallbackMessage: '',
+    },
+    hasInput: true,
+    hasOutput: false,
+    renderNode: (title) => <EndNode title={title} />,
+    renderConfig: (config, onChange) => (
+      <EndNodeConfig config={config} onChange={onChange} />
     ),
   },
   llm: {
