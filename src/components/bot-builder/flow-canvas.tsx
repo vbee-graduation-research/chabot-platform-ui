@@ -77,6 +77,12 @@ export default function FlowCanvas() {
     if (restoreFocus) selectedTrigger.current?.focus({ preventScroll: true });
   }
 
+  function deleteNode(id: string) {
+    connections.removeNodeEdges(id);
+    setNodes((current) => current.filter((node) => node.id !== id));
+    setSelectedId(null);
+  }
+
   function updateNodeConfig(
     id: string,
     patch: Partial<NodeConfigMap[NodeKind]>,
@@ -108,6 +114,10 @@ export default function FlowCanvas() {
       config: structuredClone(defaultConfig),
     };
     setNodes((current) => [...current, node]);
+    if (isNodeType(kind)) {
+      selectedTrigger.current = null;
+      setSelectedId(node.id);
+    }
   }
 
   const newestNode = nodes.at(-1);
@@ -271,8 +281,10 @@ export default function FlowCanvas() {
           }
           onClose={closePanel}
         >
-          {renderNodeConfig(selectedNode, (patch) =>
-            updateNodeConfig(selectedNode.id, patch),
+          {renderNodeConfig(
+            selectedNode,
+            (patch) => updateNodeConfig(selectedNode.id, patch),
+            () => deleteNode(selectedNode.id),
           )}
         </NodeConfigPanel>
       )}

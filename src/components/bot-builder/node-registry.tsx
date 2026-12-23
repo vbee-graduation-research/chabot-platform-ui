@@ -15,6 +15,7 @@ import { START_MESSAGE_INPUT } from '@/utils/start-config';
 import { createNodeConfiguration } from '@/utils/node-configuration';
 import type { NodeType } from '@/types/node-configuration';
 import NodeCard from './node-card';
+import NodeInspector from './node-configuration/node-inspector';
 import { nodeDefinitions } from './node-configuration/node-definitions';
 
 type NodeDefinition<K extends NodeKind> = {
@@ -29,6 +30,7 @@ type NodeDefinition<K extends NodeKind> = {
   renderConfig?: (
     config: NodeConfigMap[K],
     onChange: (patch: Partial<NodeConfigMap[K]>) => void,
+    context: { name: string; onDelete: () => void },
   ) => ReactNode;
 };
 
@@ -47,6 +49,17 @@ function configurableNode<K extends NodeType>(kind: K): NodeDefinition<K> {
         iconClassName="bg-cp-accent-soft text-cp-accent"
         title={title}
         summary={config?.configured ? 'Đã cấu hình' : 'Chưa cấu hình'}
+      />
+    ),
+    renderConfig: (config, onChange, { name, onDelete }) => (
+      <NodeInspector
+        type={kind}
+        initial={config}
+        name={name}
+        onSave={(configuration) =>
+          onChange({ ...configuration, configured: true })
+        }
+        onDelete={onDelete}
       />
     ),
   };
@@ -160,9 +173,15 @@ export function nodeKindByLabel(label: string): NodeKind | undefined {
 export function renderNodeConfig<K extends NodeKind>(
   node: FlowNode<K>,
   onChange: (patch: Partial<NodeConfigMap[K]>) => void,
+  onDelete: () => void,
 ): ReactNode {
   const definition: NodeDefinition<K> = NODE_REGISTRY[node.kind];
-  return definition.renderConfig?.(node.config, onChange) ?? null;
+  return (
+    definition.renderConfig?.(node.config, onChange, {
+      name: node.name,
+      onDelete,
+    }) ?? null
+  );
 }
 
 export function renderNodeCard<K extends NodeKind>(node: FlowNode<K>) {
