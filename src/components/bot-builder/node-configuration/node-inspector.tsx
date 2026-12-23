@@ -54,7 +54,7 @@ export default function NodeInspector({
           Nhập tên bước trước khi lưu.
         </p>
       )}
-      <CoreParameterFields form={form} />
+      <CoreParameterFields type={type} form={form} />
       <Collapsible.Root open={advancedOpen} onOpenChange={setAdvancedOpen}>
         <Collapsible.Trigger className="group flex min-h-11 w-full cursor-pointer items-center justify-between gap-cp-3 text-left text-label-l">
           Cài đặt nâng cao ({form.optionalFields.length})

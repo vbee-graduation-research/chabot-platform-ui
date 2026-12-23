@@ -20,7 +20,7 @@ export function useNodeConfiguration(
     () => initial ?? createNodeConfiguration(type, definition),
   );
   const [validated, setValidated] = useState(false);
-  const { values, optional } = configuration;
+  const { values, optional, mappings } = configuration;
   const isLongTerm = type === 'memory' && values.memory_type === 'long_term';
   const coreFields = (
     isLongTerm
@@ -47,6 +47,13 @@ export function useNodeConfiguration(
       return error ? [[field.key, error]] : [];
     }),
   );
+  if (
+    type === 'data-transform' &&
+    !mappings.some((mapping) => mapping.enabled)
+  ) {
+    errors.mappings = 'Thêm ít nhất một trường ánh xạ.';
+  }
+
   function setValue(key: string, value: string) {
     setConfiguration((current) => {
       const next = { ...current, values: { ...current.values, [key]: value } };
@@ -83,6 +90,10 @@ export function useNodeConfiguration(
     }));
   }
 
+  function setMappings(mappings: NodeConfiguration['mappings']) {
+    setConfiguration((current) => ({ ...current, mappings }));
+  }
+
   function validate() {
     setValidated(true);
     return Object.keys(errors).length === 0;
@@ -96,6 +107,7 @@ export function useNodeConfiguration(
     errors: validated ? errors : {},
     setValue,
     setOptional,
+    setMappings,
     validate,
   };
 }
