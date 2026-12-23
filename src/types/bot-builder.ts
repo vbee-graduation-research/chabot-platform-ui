@@ -76,7 +76,14 @@ export type NodeConfigMap = {
 
 export type NodeKind = keyof NodeConfigMap;
 
-export type FlowEdge = { id: string; source: string; target: string };
+export type FlowDataType = 'object' | 'array';
+
+export type FlowEdge = {
+  id: string;
+  source: string;
+  target: string;
+  dataType?: FlowDataType;
+};
 export type ConnectionDraft = {
   source: string;
   target: string | null;
