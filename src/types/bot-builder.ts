@@ -17,6 +17,54 @@ export type LlmConfig = {
   outputFormat: 'text' | 'json';
 };
 
+export type HttpRequestMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+export type HttpAuthType = 'none' | 'api_key' | 'bearer' | 'basic' | 'oauth2';
+
+export type HttpBodyType = 'none' | 'json' | 'form-urlencoded' | 'raw';
+
+export type HttpResponseType = 'json' | 'text';
+
+export type HttpRequestParam = {
+  id: string;
+  key: string;
+  value: string;
+};
+
+export type HttpAuthConfig = {
+  type: HttpAuthType;
+  credentialId: string;
+};
+
+export type HttpRequestBody = {
+  type: HttpBodyType;
+  content: string;
+  formParams: HttpRequestParam[];
+};
+
+export type HttpResponseConfig = {
+  type: HttpResponseType;
+  dataPath: string;
+  outputVariable: string;
+};
+
+export type HttpAdvancedConfig = {
+  timeoutMs: number;
+  maxRetries: number;
+  retryDelayMs: number;
+};
+
+export type HttpRequestConfig = {
+  method: HttpRequestMethod;
+  url: string;
+  auth: HttpAuthConfig;
+  queryParams: HttpRequestParam[];
+  headers: HttpRequestParam[];
+  body: HttpRequestBody;
+  response: HttpResponseConfig;
+  advanced: HttpAdvancedConfig;
+};
+
 export type GuardrailViolationAction = 'block' | 'redact' | 'warn';
 
 export type GuardrailRule = {
@@ -62,6 +110,7 @@ export type NodeConfigMap = {
   end: EndConfig;
   llm: LlmConfig;
   agent: AgentConfig;
+  'http-request': HttpRequestConfig;
   'input-guardrail': GuardrailConfig;
 };
 
