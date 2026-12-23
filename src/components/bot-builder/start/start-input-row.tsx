@@ -31,7 +31,7 @@ export default function StartInputRow({
       <div className="flex items-center gap-cp-3">
         <div
           data-invalid={!!error}
-          className="flex h-9 min-w-0 flex-1 items-center gap-cp-1 rounded-cp-sm border border-cp-border-strong bg-cp-surface px-cp-2 data-[invalid=true]:border-cp-critical"
+          className="flex h-9 min-w-0 flex-1 items-center gap-cp-1 rounded-cp-sm border border-cp-border-strong bg-cp-surface px-cp-2 focus-within:outline focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-cp-accent"
         >
           <input
             ref={field}
@@ -46,7 +46,7 @@ export default function StartInputRow({
             spellCheck={false}
             value={input.name}
             onChange={(event) => onChange({ name: event.target.value })}
-            className="h-full min-w-0 flex-1 rounded-cp-sm bg-transparent text-body-m text-cp-text"
+            className="h-full min-w-0 flex-1 rounded-cp-sm bg-transparent text-body-m text-cp-text outline-none ring-0"
           />
           {!locked && (
             <>
