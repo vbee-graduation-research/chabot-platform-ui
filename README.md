@@ -87,8 +87,23 @@ Giá trị mặc định lần lượt là `0.3`, `1`, `1024` và `Văn bản`; 
 Ô số đưa giá trị về khoảng cho phép khi rời ô; giới hạn phản hồi được làm tròn thành số nguyên.
 Tải lại trang sẽ xóa node và cấu hình;
 chưa có thao tác chạy LLM hay lưu cấu hình lên server.
-Tìm node trong thư viện, chạy thử và lưu chưa được triển khai.
+Chạy thử và lưu toàn bộ luồng chưa được triển khai.
 Chạy `npm run test:viewport` để kiểm tra phép đổi tọa độ và giới hạn zoom.
+Thư viện hỗ trợ tìm kiếm và thêm ba loại node Human Approval, Memory và
+Data Transform. Kéo node từ thư viện vào canvas, nhấn giữ card để di chuyển và
+chọn card để mở cấu hình bước ở sidebar phải. Nút **Cài đặt nâng cao** mở các tham số tùy chọn ngay bên dưới.
+Với ba node mới, kéo cổng đầu ra bên phải đến cổng đầu vào bên trái để tạo kết nối cùng kiểu dữ liệu;
+nhấp đúp đường nối để xóa.
+
+Kiểu cổng mock hiện dùng Object (tím) và Array (xanh lam). Human Approval trả về
+Object, Memory trả về danh sách history/memories, Data Transform giữ kiểu cấu trúc
+đầu vào (Object hoặc Array). Kết nối sai kiểu, trùng lặp hoặc tạo vòng lặp bị chặn.
+
+Trong `/bot-builder`, thêm và chọn Human Approval, Memory hoặc Data Transform
+để mở sidebar cấu hình. Các cấu hình được lưu trong phiên giao diện;
+chưa kết nối backend.
+Các node còn lại và chạy thử toàn bộ luồng sẽ được triển khai sau.
+Chạy `npm run test:flow-graph` để kiểm tra kiểu dữ liệu và vòng lặp của kết nối.
 
 ## Các lệnh
 
