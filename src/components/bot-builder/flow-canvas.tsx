@@ -1,20 +1,22 @@
 'use client';
 
-import { useRef, useState, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type DragEvent } from 'react';
 import type { FlowNode, NodeConfigMap, NodeKind } from '@/types/bot-builder';
 import { MAX_ZOOM, MIN_ZOOM, screenToCanvas } from '@/utils/canvas-viewport';
 import { NODE_DRAG_TYPE } from '@/utils/node-drag';
 import { useCanvasViewport } from '@/hooks/use-canvas-viewport';
 import { useNodeMovement } from '@/hooks/use-node-movement';
 import { useNodeConnections } from '@/hooks/use-node-connections';
+import { outputPosition } from '@/utils/node-connections';
+import { isNodeType } from './node-configuration/node-definitions';
 import ConnectionLayer from './connection-layer';
 import CanvasNode from './canvas-node';
 import NodeConfigPanel from './node-config-panel';
 import {
   NODE_REGISTRY,
   isNodeKind,
-  renderNodeConfig,
   renderNodeCard,
+  renderNodeConfig,
 } from './node-registry';
 
 const zoomControlClassName =
@@ -36,14 +38,35 @@ export default function FlowCanvas() {
     movePan,
     stopPan,
     handleKeyDown,
+    revealNode,
   } = useCanvasViewport();
   const connections = useNodeConnections(surfaceRef, viewport);
+
+  function constrain(position: { x: number; y: number }) {
+    const surface = surfaceRef.current;
+    if (!surface) return position;
+    const min = screenToCanvas({ x: 0, y: 0 }, viewport);
+    const max = screenToCanvas(
+      { x: surface.clientWidth, y: surface.clientHeight },
+      viewport,
+    );
+    const rightCenter = outputPosition({ x: 0, y: 0 });
+    return {
+      x: Math.max(min.x, Math.min(position.x, max.x - rightCenter.x)),
+      y: Math.max(min.y, Math.min(position.y, max.y - rightCenter.y * 2)),
+    };
+  }
 
   const movement = useNodeMovement(viewport.zoom, (id, delta) => {
     setNodes((current) =>
       current.map((node) =>
         node.id === id
-          ? { ...node, x: node.x + delta.x, y: node.y + delta.y }
+          ? {
+              ...node,
+              ...(isNodeType(node.kind)
+                ? constrain({ x: node.x + delta.x, y: node.y + delta.y })
+                : { x: node.x + delta.x, y: node.y + delta.y }),
+            }
           : node,
       ),
     );
@@ -81,16 +104,25 @@ export default function FlowCanvas() {
       id: crypto.randomUUID(),
       kind,
       name: defaultName,
-      ...position,
+      ...(isNodeType(kind) ? constrain(position) : position),
       config: structuredClone(defaultConfig),
     };
     setNodes((current) => [...current, node]);
   }
 
+  const newestNode = nodes.at(-1);
+  const newestNodeId =
+    newestNode && isNodeType(newestNode.kind) ? newestNode.id : undefined;
+  useEffect(() => {
+    if (!newestNodeId || newestNodeId !== selectedId) return;
+    const frame = requestAnimationFrame(() => revealNode(newestNodeId));
+    return () => cancelAnimationFrame(frame);
+  }, [newestNodeId, revealNode, selectedId]);
+
   return (
     <section
       aria-labelledby="flow-heading"
-      data-panel-open={selectedId !== null}
+      data-panel-open={!!selectedNode}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && connections.draft) {
           event.preventDefault();
