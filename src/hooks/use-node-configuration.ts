@@ -20,7 +20,7 @@ export function useNodeConfiguration(
     () => initial ?? createNodeConfiguration(type, definition),
   );
   const [validated, setValidated] = useState(false);
-  const { values } = configuration;
+  const { values, optional } = configuration;
   const isLongTerm = type === 'memory' && values.memory_type === 'long_term';
   const coreFields = (
     isLongTerm
@@ -35,8 +35,14 @@ export function useNodeConfiguration(
         ]
       : definition.coreFields
   ).filter((field) => field.key !== 'node_name');
+  const optionalFields = isLongTerm
+    ? longTermOptionalFields
+    : definition.optionalFields;
   const errors = Object.fromEntries(
-    [...coreFields].flatMap((field) => {
+    [
+      ...coreFields,
+      ...optionalFields.filter((field) => optional[field.key]),
+    ].flatMap((field) => {
       const error = getFieldError(field, values[field.key] ?? '');
       return error ? [[field.key, error]] : [];
     }),
@@ -70,6 +76,13 @@ export function useNodeConfiguration(
     });
   }
 
+  function setOptional(key: string, enabled: boolean) {
+    setConfiguration((current) => ({
+      ...current,
+      optional: { ...current.optional, [key]: enabled },
+    }));
+  }
+
   function validate() {
     setValidated(true);
     return Object.keys(errors).length === 0;
@@ -79,8 +92,10 @@ export function useNodeConfiguration(
     configuration,
     definition,
     coreFields,
+    optionalFields,
     errors: validated ? errors : {},
     setValue,
+    setOptional,
     validate,
   };
 }

@@ -1,11 +1,16 @@
 'use client';
 
 import { useState } from 'react';
+import { Collapsible } from '@base-ui/react/collapsible';
 import { Check, X } from 'lucide-react';
 import Button from '@/components/ui/button';
 import { useNodeConfiguration } from '@/hooks/use-node-configuration';
 import type { NodeConfiguration, NodeType } from '@/types/node-configuration';
-import { CoreParameterFields } from './node-parameter-fields';
+import DraftNotice from './draft-notice';
+import {
+  CoreParameterFields,
+  OptionalParameterFields,
+} from './node-parameter-fields';
 
 export default function NodeInspector({
   type,
@@ -21,6 +26,7 @@ export default function NodeInspector({
   onDelete: () => void;
 }) {
   const form = useNodeConfiguration(type, initial);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const [saved, setSaved] = useState<NodeConfiguration | null>(null);
   const [attemptedSave, setAttemptedSave] = useState(false);
 
@@ -28,6 +34,7 @@ export default function NodeInspector({
     setAttemptedSave(true);
     const valid = form.validate();
     if (!valid || !name.trim()) {
+      setAdvancedOpen(true);
       return;
     }
     onSave({
@@ -48,6 +55,21 @@ export default function NodeInspector({
         </p>
       )}
       <CoreParameterFields form={form} />
+      <Collapsible.Root open={advancedOpen} onOpenChange={setAdvancedOpen}>
+        <Collapsible.Trigger className="group flex min-h-11 w-full cursor-pointer items-center justify-between gap-cp-3 text-left text-label-l">
+          Cài đặt nâng cao ({form.optionalFields.length})
+          <span className="text-meta-s group-data-panel-open:hidden">
+            Mở rộng ↓
+          </span>
+          <span className="hidden text-meta-s group-data-panel-open:inline">
+            Thu gọn ↑
+          </span>
+        </Collapsible.Trigger>
+        <Collapsible.Panel className="pt-cp-3">
+          <OptionalParameterFields form={form} />
+        </Collapsible.Panel>
+      </Collapsible.Root>
+      <DraftNotice />
       <div className="flex flex-wrap gap-cp-3">
         <Button variant="primary" icon={Check} onClick={save}>
           Lưu bước
