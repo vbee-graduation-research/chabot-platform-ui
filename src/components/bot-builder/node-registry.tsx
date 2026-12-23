@@ -10,6 +10,8 @@ import StartNode from './start/start-node';
 import StartNodeConfig from './start/start-node-config';
 import EndNode from './end/end-node';
 import EndNodeConfig from './end/end-node-config';
+import HttpRequestNode from './http-request/http-request-node';
+import HttpRequestNodeConfig from './http-request/http-request-node-config';
 import { START_MESSAGE_INPUT } from '@/utils/start-config';
 
 type NodeDefinition<K extends NodeKind> = {
@@ -95,6 +97,41 @@ export const NODE_REGISTRY: { [K in NodeKind]: NodeDefinition<K> } = {
     renderNode: (title) => <AgentNode title={title} />,
     renderConfig: (config, onChange) => (
       <AgentNodeConfig config={config} onChange={onChange} />
+    ),
+  },
+  'http-request': {
+    label: 'HTTP Request',
+    typeLabel: 'HTTP Request',
+    typeIcon: '/icons/bot-builder/http-request.svg',
+    defaultName: 'Gọi API',
+    defaultConfig: {
+      method: 'GET',
+      url: '',
+      auth: {
+        type: 'none',
+        credentialId: '',
+      },
+      queryParams: [],
+      headers: [],
+      body: {
+        type: 'none',
+        content: '',
+        formParams: [],
+      },
+      response: {
+        type: 'json',
+        dataPath: 'data.results',
+        outputVariable: 'httpResponse',
+      },
+      advanced: {
+        timeoutMs: 1000,
+        maxRetries: 3,
+        retryDelayMs: 1000,
+      },
+    },
+    renderNode: (title) => <HttpRequestNode title={title} />,
+    renderConfig: (config, onChange) => (
+      <HttpRequestNodeConfig config={config} onChange={onChange} />
     ),
   },
   'input-guardrail': {
