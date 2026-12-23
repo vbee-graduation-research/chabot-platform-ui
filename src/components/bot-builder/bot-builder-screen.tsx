@@ -1,89 +1,113 @@
-import FlowCanvas from './flow-canvas';
-import NodeLibraryItem from './node-library-item';
+'use client';
 
-// Only kinds in NODE_REGISTRY support drop-to-create; the rest are placeholders.
-const nodeGroups = [
-  { name: 'Hội thoại', nodes: ['Bắt đầu', 'Gửi tin nhắn', 'Kết thúc'] },
-  {
-    name: 'AI & Tri thức',
-    nodes: ['LLM', 'AI Agent', 'RAG Retrieval', 'Memory'],
-  },
-  {
-    name: 'Xử lý & Kiểm duyệt',
-    nodes: [
-      'Input Guardrail',
-      'Data Transform',
-      'Human Approval',
-      'UX Review',
-      'Chuyển nhân viên',
-    ],
-  },
-];
+import { useState } from 'react';
+import Button from '@/components/ui/button';
+import type { FlowConnection, FlowNode, Point } from '@/types/flow';
+import type { NodeConfiguration, NodeType } from '@/types/node-configuration';
+import { getConnection } from '@/utils/flow-graph';
+import { createNodeConfiguration } from '@/utils/node-configuration';
+import FlowCanvas from './flow-canvas';
+import NodeLibrary from './node-library';
+import NodeInspector from './node-configuration/node-inspector';
+import { nodeDefinitions } from './node-configuration/node-definitions';
 
 export default function BotBuilderScreen() {
+  const [nodes, setNodes] = useState<FlowNode[]>([]);
+  const [connections, setConnections] = useState<FlowConnection[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedNode = nodes.find((node) => node.id === selectedId);
+
+  function addNode(
+    type: NodeType,
+    position: Point = { x: 32 + nodes.length * 48, y: 64 + nodes.length * 48 },
+  ) {
+    const node = {
+      id: crypto.randomUUID(),
+      type,
+      position,
+      configuration: createNodeConfiguration(type, nodeDefinitions[type]),
+      configured: false,
+    };
+    setNodes((current) => [...current, node]);
+    setSelectedId(node.id);
+  }
+
+  function moveNode(id: string, position: Point) {
+    setNodes((current) =>
+      current.map((node) => (node.id === id ? { ...node, position } : node)),
+    );
+  }
+
+  function saveNode(id: string, configuration: NodeConfiguration) {
+    setNodes((current) =>
+      current.map((node) =>
+        node.id === id ? { ...node, configuration, configured: true } : node,
+      ),
+    );
+  }
+
+  function deleteNode(id: string) {
+    setNodes((current) => current.filter((node) => node.id !== id));
+    setConnections((current) =>
+      current.filter((edge) => edge.sourceId !== id && edge.targetId !== id),
+    );
+    setSelectedId((current) => (current === id ? null : current));
+  }
+
+  function connectNodes(sourceId: string, targetId: string) {
+    const result = getConnection(nodes, connections, sourceId, targetId);
+    if (typeof result === 'string') return result;
+    setConnections((current) => [...current, result]);
+  }
+
   return (
-    <main className="flex min-h-dvh flex-col bg-cp-surface text-cp-text md:h-dvh">
+    <main className="flex min-h-dvh flex-col bg-cp-surface text-cp-text lg:h-dvh">
       <header className="flex flex-wrap items-center gap-cp-3 border-b border-cp-border bg-cp-surface px-cp-6 py-cp-3">
         <h1 className="text-label-l">Bot chưa đặt tên</h1>
         <span className="rounded-cp-sm border border-cp-border bg-cp-surface-alt px-cp-2 py-cp-1 text-meta-s text-cp-muted">
           Bản nháp
         </span>
         <div className="ml-auto flex flex-wrap items-center gap-cp-3">
-          {/* TODO: Enable these actions when flow execution and persistence are implemented. */}
-          <button
-            type="button"
-            disabled
-            className="h-11 cursor-not-allowed rounded-cp-sm border border-cp-border-strong px-cp-4 text-label-m text-cp-muted opacity-60"
-          >
+          <Button size="default" disabled>
             Chạy thử
-          </button>
-          <button
-            type="button"
-            disabled
-            className="h-11 cursor-not-allowed rounded-cp-sm border border-cp-brand-border bg-cp-brand px-cp-4 text-label-m text-cp-on-brand opacity-60"
-          >
+          </Button>
+          <Button size="default" variant="primary" disabled>
             Lưu bản nháp
-          </button>
+          </Button>
         </div>
       </header>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[276px_minmax(0,1fr)]">
-        <aside
-          aria-labelledby="node-library-heading"
-          tabIndex={0}
-          className="max-h-[280px] overflow-y-auto border-b border-cp-border p-cp-5 md:max-h-none md:border-r md:border-b-0"
-        >
-          <h2 id="node-library-heading" className="mb-cp-5 text-label-l">
-            Thư viện node
-          </h2>
-          <label className="block">
-            <span className="sr-only">Tìm node</span>
-            <input
-              type="search"
-              disabled
-              placeholder="Tìm node"
-              className="h-10 w-full cursor-not-allowed rounded-cp-sm border border-cp-border bg-cp-surface px-cp-3 text-body-s placeholder:text-cp-subtle"
+      <div
+        className={`grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[276px_minmax(0,1fr)] ${selectedNode ? 'lg:grid-cols-[240px_minmax(0,1fr)_360px] xl:grid-cols-[276px_minmax(0,1fr)_436px]' : ''}`}
+      >
+        <NodeLibrary onAdd={addNode} />
+        <FlowCanvas
+          nodes={nodes}
+          connections={connections}
+          selectedId={selectedId}
+          onAdd={addNode}
+          onMove={moveNode}
+          onSelect={setSelectedId}
+          onConnect={connectNodes}
+          onRemoveConnection={(edge) =>
+            setConnections((current) =>
+              current.filter((connection) => connection !== edge),
+            )
+          }
+        />
+        {selectedNode && (
+          <div className="min-h-0 overflow-y-auto bg-cp-bg md:col-span-2 lg:col-span-1">
+            <NodeInspector
+              key={selectedNode.id}
+              type={selectedNode.type}
+              initial={selectedNode.configuration}
+              onSave={(configuration) =>
+                saveNode(selectedNode.id, configuration)
+              }
+              onDelete={() => deleteNode(selectedNode.id)}
             />
-          </label>
-          <div className="mt-cp-4 divide-y divide-cp-border">
-            {nodeGroups.map((group) => (
-              <section key={group.name} className="py-cp-3">
-                <h3 className="mb-cp-2 text-label-m text-cp-muted">
-                  {group.name}
-                </h3>
-                <ul className="space-y-cp-1">
-                  {group.nodes.map((name) => (
-                    <li key={name}>
-                      <NodeLibraryItem name={name} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
           </div>
-        </aside>
-
-        <FlowCanvas />
+        )}
       </div>
     </main>
   );
