@@ -124,3 +124,29 @@ export const memoryDefinition: NodeDefinition = {
     },
   ],
 };
+
+memoryDefinition.resolveFields = (values) => {
+  if (values.memory_type !== 'long_term') return memoryDefinition;
+  return {
+    coreFields: memoryDefinition.coreFields
+      .flatMap((field) => {
+        if (field.key === 'session_id') return [];
+        return field.key === 'operation'
+          ? [
+              {
+                ...field,
+                options: longTermOperations,
+                helper: 'Truy xuất ký ức liên quan đến câu truy vấn.',
+              },
+            ]
+          : [field];
+      })
+      .concat(longTermCoreFields),
+    optionalFields: longTermOptionalFields,
+  };
+};
+
+memoryDefinition.updateValues = (values, key) => {
+  if (key === 'memory_type')
+    values.operation = values.memory_type === 'long_term' ? 'retrieve' : 'read';
+};
