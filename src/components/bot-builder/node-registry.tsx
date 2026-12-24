@@ -31,6 +31,7 @@ type NodeDefinition<K extends NodeKind> = {
   typeIcon: string | LucideIcon;
   defaultName: string;
   defaultConfig: NodeConfigMap[K];
+  typedPorts?: boolean;
   hasInput?: boolean;
   hasOutput?: boolean;
   renderNode: (title: string, config?: NodeConfigMap[K]) => ReactNode;
@@ -60,7 +61,7 @@ function configurableNode<K extends ConfigurableKind>(
     typeIcon: definition.icon,
     defaultName: definition.label,
     defaultConfig,
-
+    typedPorts: true,
     renderNode: (title, config) => (
       <NodeCard
         typeLabel={definition.title}
