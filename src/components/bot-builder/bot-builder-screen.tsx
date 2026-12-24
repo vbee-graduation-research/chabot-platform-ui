@@ -1,3 +1,6 @@
+'use client';
+
+import { useState } from 'react';
 import FlowCanvas from './flow-canvas';
 import NodeLibraryItem from './node-library-item';
 
@@ -22,6 +25,8 @@ const nodeGroups = [
 ];
 
 export default function BotBuilderScreen() {
+  const [search, setSearch] = useState('');
+  const query = search.trim().toLowerCase();
   return (
     <main className="flex min-h-dvh flex-col bg-cp-surface text-cp-text md:h-dvh">
       <header className="flex flex-wrap items-center gap-cp-3 border-b border-cp-border bg-cp-surface px-cp-6 py-cp-3">
@@ -61,29 +66,38 @@ export default function BotBuilderScreen() {
             <span className="sr-only">Tìm node</span>
             <input
               type="search"
-              disabled
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
               placeholder="Tìm node"
-              className="h-10 w-full cursor-not-allowed rounded-cp-sm border border-cp-border bg-cp-surface px-cp-3 text-body-s placeholder:text-cp-subtle"
+              className="h-10 w-full rounded-cp-sm border border-cp-border bg-cp-surface px-cp-3 text-body-s placeholder:text-cp-subtle"
             />
           </label>
+          <p className="mt-cp-2 text-meta-s text-cp-subtle">
+            Kéo node vào canvas để thêm bước.
+          </p>
           <div className="mt-cp-4 divide-y divide-cp-border">
-            {nodeGroups.map((group) => (
-              <section key={group.name} className="py-cp-3">
-                <h3 className="mb-cp-2 text-label-m text-cp-muted">
-                  {group.name}
-                </h3>
-                <ul className="space-y-cp-1">
-                  {group.nodes.map((name) => (
-                    <li key={name}>
-                      <NodeLibraryItem name={name} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
+            {nodeGroups.map((group) => {
+              const names = group.nodes.filter((name) =>
+                name.toLowerCase().includes(query),
+              );
+              if (!names.length) return null;
+              return (
+                <section key={group.name} className="py-cp-3">
+                  <h3 className="mb-cp-2 text-label-m text-cp-muted">
+                    {group.name}
+                  </h3>
+                  <ul className="space-y-cp-1">
+                    {names.map((name) => (
+                      <li key={name}>
+                        <NodeLibraryItem name={name} />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
           </div>
         </aside>
-
         <FlowCanvas />
       </div>
     </main>
