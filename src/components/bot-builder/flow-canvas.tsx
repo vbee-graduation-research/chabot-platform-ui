@@ -7,6 +7,11 @@ import { NODE_DRAG_TYPE } from '@/utils/node-drag';
 import { useCanvasViewport } from '@/hooks/use-canvas-viewport';
 import { useNodeMovement } from '@/hooks/use-node-movement';
 import { useNodeConnections } from '@/hooks/use-node-connections';
+import {
+  getPortTypes,
+  validateTypedConnection,
+  wouldCreateCycle,
+} from '@/utils/flow-graph';
 import ConnectionLayer from './connection-layer';
 import CanvasNode from './canvas-node';
 import NodeConfigPanel from './node-config-panel';
@@ -38,8 +43,23 @@ export default function FlowCanvas() {
     handleKeyDown,
     revealNode,
   } = useCanvasViewport();
-  const connections = useNodeConnections(surfaceRef, viewport);
-
+  const connections = useNodeConnections(
+    surfaceRef,
+    viewport,
+    (edges, sourceId, targetId) => {
+      if (wouldCreateCycle(sourceId, targetId, edges)) {
+        return { error: 'Kết nối này tạo vòng lặp trong luồng.' };
+      }
+      const source = nodes.find((node) => node.id === sourceId);
+      const target = nodes.find((node) => node.id === targetId);
+      return source &&
+        target &&
+        NODE_REGISTRY[source.kind].typedPorts &&
+        NODE_REGISTRY[target.kind].typedPorts
+        ? validateTypedConnection(source, target, edges)
+        : {};
+    },
+  );
   const movement = useNodeMovement(viewport.zoom, (id, delta) => {
     setNodes((current) =>
       current.map((node) =>
@@ -167,6 +187,11 @@ export default function FlowCanvas() {
               hasOutput={NODE_REGISTRY[node.kind].hasOutput}
               movement={movement}
               connections={connections}
+              portTypes={
+                NODE_REGISTRY[node.kind].typedPorts
+                  ? getPortTypes(node, connections.edges)
+                  : undefined
+              }
               onSelect={
                 NODE_REGISTRY[node.kind].renderConfig
                   ? (id, trigger) => {
@@ -189,6 +214,14 @@ export default function FlowCanvas() {
           {nodes.length} bước · {connections.edges.length} kết nối
         </span>
       </div>
+      {connections.message && (
+        <p
+          role="status"
+          className="pointer-events-none relative w-fit rounded-cp-sm border border-cp-critical bg-cp-critical-soft px-cp-3 py-cp-2 text-body-s text-cp-critical"
+        >
+          {connections.message}
+        </p>
+      )}
       <div className="pointer-events-none relative mt-auto flex flex-wrap items-end justify-between gap-cp-3">
         <div
           role="group"
