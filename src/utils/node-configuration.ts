@@ -1,17 +1,7 @@
 import type {
   FieldDefinition,
-  NodeConfiguration,
   NodeDefinition,
-  NodeType,
 } from '@/types/node-configuration';
-
-export const nodeNameField = (initialValue: string): FieldDefinition => ({
-  key: 'node_name',
-  label: 'Tên bước',
-  initialValue,
-  helper: 'Tên hiển thị trong luồng.',
-  requiredError: 'Nhập tên bước trước khi lưu.',
-});
 
 export function selectOptions(...entries: [string, string][]) {
   return entries.map(([value, label]) => ({ value, label }));
@@ -35,42 +25,6 @@ export function getFieldError(field: FieldDefinition, value: string) {
   return '';
 }
 
-export function createNodeConfiguration(
-  type: NodeType,
-  definition: NodeDefinition,
-): NodeConfiguration {
-  return {
-    values: Object.fromEntries(
-      [...definition.coreFields, ...definition.optionalFields].map((field) => [
-        field.key,
-        field.initialValue,
-      ]),
-    ),
-    optional: {},
-    mappings:
-      type === 'data-transform'
-        ? [
-            {
-              id: 'full_name',
-              target: 'full_name',
-              dataType: 'string',
-              expression: '{{item.name}}',
-              defaultValue: '',
-              enabled: true,
-            },
-            {
-              id: 'age',
-              target: 'age',
-              dataType: 'number',
-              expression: '{{item.age}}',
-              defaultValue: '',
-              enabled: true,
-            },
-          ]
-        : [],
-  };
-}
-
 export function getConfigurationErrors(
   fields: Pick<NodeDefinition, 'coreFields' | 'optionalFields'>,
   config: {
@@ -78,10 +32,12 @@ export function getConfigurationErrors(
     optional: Record<string, boolean | undefined>;
   },
 ) {
-  const active = fields.coreFields;
+  const active = [
+    ...fields.coreFields,
+    ...fields.optionalFields.filter(({ key }) => config.optional[key]),
+  ];
   return Object.fromEntries(
     active.flatMap((field) => {
-      if (field.key === 'node_name') return [];
       const error = getFieldError(field, config.values[field.key] ?? '');
       return error ? [[field.key, error]] : [];
     }),
