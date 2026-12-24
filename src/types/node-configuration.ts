@@ -1,12 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
 import type { SelectOption } from '@/components/ui/form-field';
 
-export type NodeType = 'human-approval' | 'memory' | 'data-transform';
-
 export type FieldDefinition = {
   key: string;
   label: string;
-  initialValue: string;
   helper: string;
   requiredError?: string;
   placeholder?: string;
@@ -23,12 +20,6 @@ export type MappingField = {
   expression: string;
   defaultValue: string;
   enabled: boolean;
-};
-
-export type NodeConfiguration = {
-  values: Record<string, string>;
-  optional: Record<string, boolean>;
-  mappings: MappingField[];
 };
 
 export type NodeDefinition = {

@@ -12,9 +12,7 @@ export function useNodeConfiguration<Config extends InspectorConfig>(
   onChange: (patch: Partial<Config>) => void,
 ) {
   const fields = definition.resolveFields?.(config.values) ?? definition;
-  const coreFields = fields.coreFields.filter(
-    (field) => field.key !== 'node_name',
-  );
+  const coreFields = fields.coreFields;
   const { optionalFields } = fields;
   const errors = getConfigurationErrors(fields, config);
 
@@ -34,6 +32,8 @@ export function useNodeConfiguration<Config extends InspectorConfig>(
     definition,
     coreFields,
     optionalFields,
+    setOptional: (key: string, enabled: boolean) =>
+      onChange({ ...config, optional: { ...config.optional, [key]: enabled } }),
     errors,
     setValue,
   };
