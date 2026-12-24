@@ -55,6 +55,12 @@ export default function FlowCanvas() {
     if (restoreFocus) selectedTrigger.current?.focus({ preventScroll: true });
   }
 
+  function deleteNode(id: string) {
+    connections.removeNodeEdges(id);
+    setNodes((current) => current.filter((node) => node.id !== id));
+    setSelectedId(null);
+  }
+
   function updateNodeConfig<K extends NodeKind>(
     selected: FlowNode<K>,
     patch: Partial<NodeConfigMap[K]>,
@@ -247,8 +253,10 @@ export default function FlowCanvas() {
           }
           onClose={closePanel}
         >
-          {renderNodeConfig(selectedNode, (patch) =>
-            updateNodeConfig(selectedNode, patch),
+          {renderNodeConfig(
+            selectedNode,
+            (patch) => updateNodeConfig(selectedNode, patch),
+            () => deleteNode(selectedNode.id),
           )}
         </NodeConfigPanel>
       )}
