@@ -70,3 +70,20 @@ export function createNodeConfiguration(
         : [],
   };
 }
+
+export function getConfigurationErrors(
+  fields: Pick<NodeDefinition, 'coreFields' | 'optionalFields'>,
+  config: {
+    values: Record<string, string | undefined>;
+    optional: Record<string, boolean | undefined>;
+  },
+) {
+  const active = fields.coreFields;
+  return Object.fromEntries(
+    active.flatMap((field) => {
+      if (field.key === 'node_name') return [];
+      const error = getFieldError(field, config.values[field.key] ?? '');
+      return error ? [[field.key, error]] : [];
+    }),
+  );
+}

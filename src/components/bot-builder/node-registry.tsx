@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import type { NodeDefinition as FormDefinition } from '@/types/node-configuration';
+import { getConfigurationErrors } from '@/utils/node-configuration';
 import NodeCard from './node-card';
 import { humanApprovalDefinition } from './human-approval/human-approval-definition';
 import { memoryDefinition } from './memory/memory-definition';
 import { dataTransformDefinition } from './data-transform/data-transform-definition';
-
+import NodeInspector from './node-inspector';
 import type { FlowNode, NodeConfigMap, NodeKind } from '@/types/bot-builder';
 import GuardrailNode from './guardrail/guardrail-node';
 import GuardrailNodeConfig from './guardrail/guardrail-node-config';
@@ -33,6 +34,7 @@ type NodeDefinition<K extends NodeKind> = {
   renderConfig?: (
     config: NodeConfigMap[K],
     onChange: (patch: Partial<NodeConfigMap[K]>) => void,
+    onDelete: () => void,
   ) => ReactNode;
 };
 
@@ -49,13 +51,26 @@ function configurableNode<K extends ConfigurableKind>(
     defaultName: definition.label,
     defaultConfig,
 
-    renderNode: (title) => (
+    renderNode: (title, config) => (
       <NodeCard
         typeLabel={definition.title}
         icon={definition.icon}
         iconClassName="bg-cp-accent-soft text-cp-accent"
         title={title}
-        summary="Chưa cấu hình"
+        summary={
+          config &&
+          Object.keys(getConfigurationErrors(definition, config)).length === 0
+            ? 'Đã cấu hình'
+            : 'Chưa cấu hình'
+        }
+      />
+    ),
+    renderConfig: (config, onChange, onDelete) => (
+      <NodeInspector
+        definition={definition}
+        config={config}
+        onChange={onChange}
+        onDelete={onDelete}
       />
     ),
   };
@@ -262,9 +277,10 @@ export function nodeKindByLabel(label: string): NodeKind | undefined {
 export function renderNodeConfig<K extends NodeKind>(
   node: FlowNode<K>,
   onChange: (patch: Partial<NodeConfigMap[K]>) => void,
+  onDelete: () => void,
 ): ReactNode {
   const definition: NodeDefinition<K> = NODE_REGISTRY[node.kind];
-  return definition.renderConfig?.(node.config, onChange) ?? null;
+  return definition.renderConfig?.(node.config, onChange, onDelete) ?? null;
 }
 
 export function renderNodeCard<K extends NodeKind>(node: FlowNode<K>) {
