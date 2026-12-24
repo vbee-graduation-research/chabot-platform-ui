@@ -176,6 +176,7 @@ export default function FlowCanvas() {
             nodes={nodes}
             edges={connections.edges}
             draft={connections.draft}
+            onRemove={connections.removeEdge}
           />
           {nodes.map((node) => (
             <CanvasNode
