@@ -11,17 +11,21 @@ export function useNodeConfiguration<Config extends InspectorConfig>(
   config: Config,
   onChange: (patch: Partial<Config>) => void,
 ) {
-  const fields = definition;
+  const fields = definition.resolveFields?.(config.values) ?? definition;
   const coreFields = fields.coreFields.filter(
     (field) => field.key !== 'node_name',
   );
-
+  const { optionalFields } = fields;
   const errors = getConfigurationErrors(fields, config);
 
   function setValue(key: string, value: string) {
-    if (!coreFields.some((field) => field.key === key)) return;
+    if (
+      !coreFields.some((field) => field.key === key) &&
+      !optionalFields.some((field) => field.key === key)
+    )
+      return;
     const values = { ...config.values, [key]: value };
-
+    definition.updateValues?.(values, key);
     onChange({ ...config, values });
   }
 
@@ -29,7 +33,7 @@ export function useNodeConfiguration<Config extends InspectorConfig>(
     configuration: config,
     definition,
     coreFields,
-
+    optionalFields,
     errors,
     setValue,
   };

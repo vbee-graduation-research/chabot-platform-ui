@@ -59,7 +59,12 @@ function configurableNode<K extends ConfigurableKind>(
         title={title}
         summary={
           config &&
-          Object.keys(getConfigurationErrors(definition, config)).length === 0
+          Object.keys(
+            getConfigurationErrors(
+              definition.resolveFields?.(config.values) ?? definition,
+              config,
+            ),
+          ).length === 0
             ? 'Đã cấu hình'
             : 'Chưa cấu hình'
         }
@@ -104,8 +109,12 @@ export const NODE_REGISTRY: { [K in NodeKind]: NodeDefinition<K> } = {
       storage: 'in_memory',
       namespace: 'chat_history',
       custom_variables: '',
+      user_id: '{{input.user_id}}',
+      query: '{{user.message}}',
+      max_memories: '5',
+      similarity_threshold: '0.75',
     },
-    optional: {},
+    optional: { max_memories: true },
   }),
   'data-transform': configurableNode<'data-transform'>(
     dataTransformDefinition,

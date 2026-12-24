@@ -32,6 +32,13 @@ export type NodeConfiguration = {
 };
 
 export type NodeDefinition = {
+  resolveFields?: (
+    values: Record<string, string | undefined>,
+  ) => Pick<NodeDefinition, 'coreFields' | 'optionalFields'>;
+  updateValues?: (
+    values: Record<string, string | undefined>,
+    key: string,
+  ) => void;
   title: string;
   label: string;
   icon: LucideIcon;
