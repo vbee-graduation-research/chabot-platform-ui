@@ -75,6 +75,10 @@ export function useNodeConnections(
     );
   }
 
+  function removeEdge(id: string) {
+    setEdges((current) => current.filter((edge) => edge.id !== id));
+  }
+
   function removeNodeEdges(id: string) {
     setEdges((current) =>
       current.filter((edge) => edge.source !== id && edge.target !== id),
@@ -156,6 +160,7 @@ export function useNodeConnections(
     edges,
     draft,
     message,
+    removeEdge,
     removeNodeEdges,
     start,
     move,
