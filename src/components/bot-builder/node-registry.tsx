@@ -1,4 +1,11 @@
 import type { ReactNode } from 'react';
+import type { LucideIcon } from 'lucide-react';
+import type { NodeDefinition as FormDefinition } from '@/types/node-configuration';
+import NodeCard from './node-card';
+import { humanApprovalDefinition } from './human-approval/human-approval-definition';
+import { memoryDefinition } from './memory/memory-definition';
+import { dataTransformDefinition } from './data-transform/data-transform-definition';
+
 import type { FlowNode, NodeConfigMap, NodeKind } from '@/types/bot-builder';
 import GuardrailNode from './guardrail/guardrail-node';
 import GuardrailNodeConfig from './guardrail/guardrail-node-config';
@@ -17,20 +24,106 @@ import { START_MESSAGE_INPUT } from '@/utils/start-config';
 type NodeDefinition<K extends NodeKind> = {
   label: string;
   typeLabel: string;
-  typeIcon: string;
+  typeIcon: string | LucideIcon;
   defaultName: string;
   defaultConfig: NodeConfigMap[K];
   hasInput?: boolean;
   hasOutput?: boolean;
-  renderNode: (title: string) => ReactNode;
+  renderNode: (title: string, config?: NodeConfigMap[K]) => ReactNode;
   renderConfig?: (
     config: NodeConfigMap[K],
     onChange: (patch: Partial<NodeConfigMap[K]>) => void,
   ) => ReactNode;
 };
 
+type ConfigurableKind = 'human-approval' | 'memory' | 'data-transform';
+
+function configurableNode<K extends ConfigurableKind>(
+  definition: FormDefinition,
+  defaultConfig: NodeConfigMap[K],
+): NodeDefinition<K> {
+  return {
+    label: definition.title,
+    typeLabel: definition.label,
+    typeIcon: definition.icon,
+    defaultName: definition.label,
+    defaultConfig,
+
+    renderNode: (title) => (
+      <NodeCard
+        typeLabel={definition.title}
+        icon={definition.icon}
+        iconClassName="bg-cp-accent-soft text-cp-accent"
+        title={title}
+        summary="Chưa cấu hình"
+      />
+    ),
+  };
+}
+
 // Single place to register a node kind: add its config type, then an entry here.
 export const NODE_REGISTRY: { [K in NodeKind]: NodeDefinition<K> } = {
+  'human-approval': configurableNode<'human-approval'>(
+    humanApprovalDefinition,
+    {
+      values: {
+        approval_title: 'Duyệt yêu cầu hoàn tiền',
+        approver_role: 'admin',
+        message:
+          'Tóm tắt yêu cầu:\n{{input.message}}\nMã yêu cầu: {{input.request_id}}',
+        timeout_seconds: '300',
+        on_timeout: 'timeout',
+        attachments: '{{input.context}}',
+        require_rejection_reason: 'required',
+      },
+      optional: {},
+    },
+  ),
+  memory: configurableNode<'memory'>(memoryDefinition, {
+    values: {
+      memory_type: 'short_term',
+      operation: 'read',
+      session_id: '{{input.session_id}}',
+      max_messages: '20',
+      ttl_seconds: '3600',
+      storage: 'in_memory',
+      namespace: 'chat_history',
+      custom_variables: '',
+    },
+    optional: {},
+  }),
+  'data-transform': configurableNode<'data-transform'>(
+    dataTransformDefinition,
+    {
+      values: {
+        mode: 'map',
+        source: '{{input.data}}',
+        missing_policy: 'error',
+        keep_unmapped: 'remove',
+        default_value: '',
+        strict_cast: 'true',
+      },
+      optional: {},
+      mappings: [
+        {
+          id: 'full_name',
+          target: 'full_name',
+          dataType: 'string',
+          expression: '{{item.name}}',
+          defaultValue: '',
+          enabled: true,
+        },
+        {
+          id: 'age',
+          target: 'age',
+          dataType: 'number',
+          expression: '{{item.age}}',
+          defaultValue: '',
+          enabled: true,
+        },
+      ],
+    },
+  ),
   start: {
     label: 'Bắt đầu',
     typeLabel: 'Bắt đầu',
@@ -172,4 +265,9 @@ export function renderNodeConfig<K extends NodeKind>(
 ): ReactNode {
   const definition: NodeDefinition<K> = NODE_REGISTRY[node.kind];
   return definition.renderConfig?.(node.config, onChange) ?? null;
+}
+
+export function renderNodeCard<K extends NodeKind>(node: FlowNode<K>) {
+  const definition: NodeDefinition<K> = NODE_REGISTRY[node.kind];
+  return definition.renderNode(node.name.trim() || 'Chưa đặt tên', node.config);
 }

@@ -1,3 +1,5 @@
+import type { MappingField } from './node-configuration';
+
 export type FlowNode<K extends NodeKind = NodeKind> = {
   id: string;
   kind: K;
@@ -105,7 +107,49 @@ export type EndConfig = {
   fallbackMessage: string;
 };
 
+type NodeFields<Values> = {
+  values: Values;
+  optional: Partial<Record<keyof Values, boolean>>;
+};
+
+export type HumanApprovalConfig = NodeFields<{
+  approval_title: string;
+  approver_role: string;
+  message: string;
+  timeout_seconds: string;
+  on_timeout: string;
+  attachments: string;
+  require_rejection_reason: string;
+}>;
+
+export type MemoryConfig = NodeFields<{
+  memory_type: string;
+  operation: string;
+  session_id: string;
+  max_messages: string;
+  ttl_seconds: string;
+  storage: string;
+  namespace: string;
+  custom_variables: string;
+  user_id?: string;
+  query?: string;
+  max_memories?: string;
+  similarity_threshold?: string;
+}>;
+
+export type DataTransformConfig = NodeFields<{
+  mode: string;
+  source: string;
+  missing_policy: string;
+  keep_unmapped: string;
+  default_value: string;
+  strict_cast: string;
+}> & { mappings: MappingField[] };
+
 export type NodeConfigMap = {
+  'human-approval': HumanApprovalConfig;
+  memory: MemoryConfig;
+  'data-transform': DataTransformConfig;
   start: StartConfig;
   end: EndConfig;
   llm: LlmConfig;

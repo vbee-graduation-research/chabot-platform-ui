@@ -1,8 +1,9 @@
 import Image from 'next/image';
+import type { LucideIcon } from 'lucide-react';
 
 type NodeCardProps = {
   typeLabel: string;
-  icon: string;
+  icon: string | LucideIcon;
   iconClassName: string;
   title: string;
   summary: string;
@@ -12,7 +13,7 @@ type NodeCardProps = {
 
 export default function NodeCard({
   typeLabel,
-  icon,
+  icon: Icon,
   iconClassName,
   title,
   summary,
@@ -29,7 +30,11 @@ export default function NodeCard({
           <div
             className={`flex size-9 shrink-0 items-center justify-center rounded-cp-sm ${iconClassName}`}
           >
-            <Image src={icon} width={20} height={20} alt="" loading="eager" />
+            {typeof Icon === 'string' ? (
+              <Image src={Icon} width={20} height={20} alt="" loading="eager" />
+            ) : (
+              <Icon size={20} aria-hidden="true" />
+            )}
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-cp-1">
             <p className="text-meta-s text-cp-muted">{typeLabel}</p>
