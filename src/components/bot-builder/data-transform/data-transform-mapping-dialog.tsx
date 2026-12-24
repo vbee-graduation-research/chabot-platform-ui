@@ -16,25 +16,30 @@ const dataTypes = selectOptions(
 );
 
 export default function MappingDialog({
+  mapping,
   existingTargets,
   onSave,
   onClose,
 }: {
+  mapping?: MappingField;
   existingTargets: string[];
   onSave: (mapping: MappingField) => void;
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [value, setValue] = useState<MappingField>(() => ({
-    id: '',
-    target: '',
-    dataType: '',
-    expression: '',
-    defaultValue: '',
-    enabled: true,
-  }));
+  const [value, setValue] = useState<MappingField>(
+    () =>
+      mapping ?? {
+        id: '',
+        target: '',
+        dataType: '',
+        expression: '',
+        defaultValue: '',
+        enabled: true,
+      },
+  );
   const [validated, setValidated] = useState(false);
-  const title = 'Thêm trường ánh xạ';
+  const title = mapping ? 'Sửa trường ánh xạ' : 'Thêm trường ánh xạ';
   const targetError = !value.target.trim()
     ? 'Nhập tên trường đích.'
     : existingTargets.includes(value.target.trim())
@@ -138,7 +143,7 @@ export default function MappingDialog({
             Hủy
           </Button>
           <Button className="w-32" variant="primary" type="submit">
-            Thêm trường
+            {mapping ? 'Lưu trường' : 'Thêm trường'}
           </Button>
         </footer>
       </form>
