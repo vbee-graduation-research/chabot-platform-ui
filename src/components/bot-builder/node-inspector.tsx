@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { Collapsible } from '@base-ui/react/collapsible';
 import { X } from 'lucide-react';
 import Button from '@/components/ui/button';
@@ -19,11 +20,13 @@ export default function NodeInspector<Config extends InspectorConfig>({
   config,
   onChange,
   onDelete,
+  children,
 }: {
   definition: NodeDefinition;
   config: Config;
   onChange: (patch: Partial<Config>) => void;
   onDelete: () => void;
+  children?: ReactNode;
 }) {
   const form = useNodeConfiguration(definition, config, onChange);
 
@@ -33,6 +36,7 @@ export default function NodeInspector<Config extends InspectorConfig>({
       className="space-y-cp-4"
     >
       <CoreParameterFields form={form} />
+      {children}
       <Collapsible.Root>
         <Collapsible.Trigger className="group flex min-h-11 w-full cursor-pointer items-center justify-between gap-cp-3 text-left text-label-l">
           Cài đặt nâng cao ({form.optionalFields.length})
