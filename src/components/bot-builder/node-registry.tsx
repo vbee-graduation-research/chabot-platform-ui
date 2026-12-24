@@ -2,6 +2,9 @@ import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import type { NodeDefinition as FormDefinition } from '@/types/node-configuration';
 import { getConfigurationErrors } from '@/utils/node-configuration';
+import DataTransformMappings, {
+  hasEnabledMapping,
+} from './data-transform/data-transform-mappings';
 import NodeCard from './node-card';
 import { humanApprovalDefinition } from './human-approval/human-approval-definition';
 import { memoryDefinition } from './memory/memory-definition';
@@ -43,6 +46,13 @@ type ConfigurableKind = 'human-approval' | 'memory' | 'data-transform';
 function configurableNode<K extends ConfigurableKind>(
   definition: FormDefinition,
   defaultConfig: NodeConfigMap[K],
+  options?: {
+    renderFields: (
+      config: NodeConfigMap[K],
+      onChange: (patch: Partial<NodeConfigMap[K]>) => void,
+    ) => ReactNode;
+    hasValidFields: (config: NodeConfigMap[K]) => boolean;
+  },
 ): NodeDefinition<K> {
   return {
     label: definition.title,
@@ -64,7 +74,8 @@ function configurableNode<K extends ConfigurableKind>(
               definition.resolveFields?.(config.values) ?? definition,
               config,
             ),
-          ).length === 0
+          ).length === 0 &&
+          (options?.hasValidFields(config) ?? true)
             ? 'Đã cấu hình'
             : 'Chưa cấu hình'
         }
@@ -76,7 +87,9 @@ function configurableNode<K extends ConfigurableKind>(
         config={config}
         onChange={onChange}
         onDelete={onDelete}
-      />
+      >
+        {options?.renderFields(config, onChange)}
+      </NodeInspector>
     ),
   };
 }
@@ -146,6 +159,12 @@ export const NODE_REGISTRY: { [K in NodeKind]: NodeDefinition<K> } = {
           enabled: true,
         },
       ],
+    },
+    {
+      renderFields: (config, onChange) => (
+        <DataTransformMappings config={config} onChange={onChange} />
+      ),
+      hasValidFields: hasEnabledMapping,
     },
   ),
   start: {
