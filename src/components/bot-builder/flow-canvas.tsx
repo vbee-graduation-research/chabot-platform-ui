@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type DragEvent } from 'react';
 import type { FlowNode, NodeConfigMap, NodeKind } from '@/types/bot-builder';
 import { MAX_ZOOM, MIN_ZOOM, screenToCanvas } from '@/utils/canvas-viewport';
 import { NODE_DRAG_TYPE } from '@/utils/node-drag';
@@ -13,8 +13,8 @@ import NodeConfigPanel from './node-config-panel';
 import {
   NODE_REGISTRY,
   isNodeKind,
-  renderNodeConfig,
   renderNodeCard,
+  renderNodeConfig,
 } from './node-registry';
 
 const zoomControlClassName =
@@ -36,6 +36,7 @@ export default function FlowCanvas() {
     movePan,
     stopPan,
     handleKeyDown,
+    revealNode,
   } = useCanvasViewport();
   const connections = useNodeConnections(surfaceRef, viewport);
 
@@ -87,10 +88,17 @@ export default function FlowCanvas() {
     setNodes((current) => [...current, node]);
   }
 
+  const hasOpenPanel = Boolean(selectedDefinition?.renderConfig);
+  useEffect(() => {
+    if (!selectedId || !hasOpenPanel) return;
+    const frame = requestAnimationFrame(() => revealNode(selectedId));
+    return () => cancelAnimationFrame(frame);
+  }, [hasOpenPanel, revealNode, selectedId]);
+
   return (
     <section
       aria-labelledby="flow-heading"
-      data-panel-open={selectedId !== null}
+      data-panel-open={hasOpenPanel}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && connections.draft) {
           event.preventDefault();

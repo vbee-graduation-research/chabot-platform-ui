@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { INITIAL_VIEWPORT, zoomAt } from '@/utils/canvas-viewport';
 
@@ -119,6 +119,31 @@ export function useCanvasViewport() {
     event.preventDefault();
   }
 
+  const revealNode = useCallback((id: string) => {
+    const surface = surfaceRef.current;
+    const node = surface?.querySelector(
+      `[data-canvas-node][data-node-id="${CSS.escape(id)}"]`,
+    );
+    if (!surface || !node) return;
+
+    const controls = surface.getBoundingClientRect();
+    const bounds = node.getBoundingClientRect();
+    const dx =
+      bounds.left < controls.left
+        ? controls.left - bounds.left
+        : Math.min(0, controls.right - bounds.right);
+    const dy =
+      bounds.top < controls.top
+        ? controls.top - bounds.top
+        : Math.min(0, controls.bottom - bounds.bottom);
+    if (dx || dy)
+      setViewport((current) => ({
+        ...current,
+        x: current.x + dx,
+        y: current.y + dy,
+      }));
+  }, []);
+
   return {
     surfaceRef,
     viewport,
@@ -128,6 +153,7 @@ export function useCanvasViewport() {
     movePan,
     stopPan,
     handleKeyDown,
+    revealNode,
     reset: () => setViewport(INITIAL_VIEWPORT),
   };
 }
